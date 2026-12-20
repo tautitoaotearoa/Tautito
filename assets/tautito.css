@@ -229,3 +229,15 @@ footer a:hover { text-decoration: underline; }
   .card h2 { font-size: 1.65rem; }
   .empty { font-size: 1.125rem; }
 }
+
+/* Contributor features */
+#features .empty[hidden], .feature-story figure:not(:has(img)) { display: none; }
+.reading h1 { font-size: clamp(2.4rem, 5.2vw, 5.5rem); line-height: 1.06; }
+.feature-back { display: inline-block; font-size: 1.125rem; }
+.feature-story { line-height: 1.6; }
+.feature-story p { white-space: pre-line; }
+.feature-story figure { margin: 1.6em 0; }
+.feature-story .feature-photo { width: auto; max-height: 76vh; }
+.feature-story figcaption { font-size: 1rem; color: var(--light); margin-top: .6em; }
+.feature-story .question { margin-top: 1.8em; }
+.feature-story .question + p { margin-top: .4em; }
