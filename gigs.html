@@ -295,7 +295,7 @@
       header { padding-top: 23px; padding-bottom: 23px; }
       nav { flex-direction: column; }
       .menu { justify-content: flex-start; gap: 5px 18px; }
-      .brand-mark { width: 58px; transform: scale(.83); transform-origin: left centre; margin-right: -7px; }
+      .brand-mark { width: 58px; transform: scale(.83); transform-origin: left center; margin-right: -7px; }
       .brand-text { letter-spacing: .22em; }
       .controls { grid-template-columns: 1fr; }
       main { padding-top: 39px; }
@@ -305,6 +305,16 @@
       * { scroll-behavior: auto !important; }
       .card { transition: none; }
     }
+    .listing-image { width: 100%; height: auto; display: block; object-fit: contain; background: #f5f6fa; max-height: 26rem; }
+    .listing-image.album { aspect-ratio: 1; max-height: none; }
+    .listing-image.poster { margin: 0 0 14px; }
+    .card { overflow-wrap: anywhere; }
+    .blurb, .text { white-space: pre-line; }
+    @media (max-width: 350px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+    .submit-note { margin: -14px 0 24px; font-size: .95rem; }
+    .submit-note a { color: var(--ja-blue); font-weight: 600; text-underline-offset: 3px; }
+    .submit-note span { margin-left: .7em; font-size: .85rem; color: var(--ja-muted); display: inline-block; }
+    @media (max-width: 425px) { .submit-note span { display: block; margin: .3em 0 0; } }
   </style>
 </head>
 <body>
@@ -333,6 +343,7 @@
   <main>
     <h1>Gigs</h1>
     <p class="intro">Jazz performances around Aotearoa. Search by artist, venue, town or description, and filter by date and region.</p>
+    <p class="submit-note"><a href="https://docs.google.com/forms/d/e/1FAIpQLSewflNJEudHGuDlz43KU60WBQztkhDDa5ZiG3I8JtlUMHezMA/viewform?usp=header">Submit a gig</a> <span>Google sign-in required</span></p>
 
     <section class="controls" aria-label="Gig filters">
       <input id="search" type="search" placeholder="Search gigs" aria-label="Search gigs">
@@ -348,106 +359,17 @@
 
   <footer>Jazz Aotearoa</footer>
 
+  <script src="tautito-listings.js"></script>
   <script>
     const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSp-K7dEzkbFd8mCRpZt8v153iZ9snuVK-HP_d25ze-8MMWoDb8H-Z02ygoZhPGUjFCOfS6ipR-U10i/pub?gid=545011535&single=true&output=csv";
     let gigs = [];
 
-    function parseCSV(text) {
-      const rows = [];
-      let row = [], field = "", quoted = false;
-      for (let i = 0; i < text.length; i++) {
-        const c = text[i], next = text[i + 1];
-        if (c === '"' && quoted && next === '"') { field += '"'; i++; }
-        else if (c === '"') { quoted = !quoted; }
-        else if (c === ',' && !quoted) { row.push(field); field = ""; }
-        else if ((c === '\n' || c === '\r') && !quoted) {
-          if (c === '\r' && next === '\n') i++;
-          row.push(field); field = "";
-          if (row.some(value => value.trim() !== "")) rows.push(row);
-          row = [];
-        } else { field += c; }
-      }
-      if (field.length || row.length) { row.push(field); rows.push(row); }
-      if (rows.length === 0) return [];
-      const headers = rows.shift().map(h => h.trim());
-      return rows.map(values => Object.fromEntries(headers.map((h, i) => [h, (values[i] || "").trim()])));
-    }
-
-    function escapeHTML(value) {
-      return String(value || "").replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','\'':'&#39;','"':'&quot;'}[char]));
-    }
-
-    function dateValue(value) {
-      if (!value) return Number.MAX_SAFE_INTEGER;
-      
-      const cleanStr = String(value).trim().split(' ')[0]; // Strip time component
-
-      if (/^\d{4}-\d{1,2}-\d{1,2}\$/.test(cleanStr)) {
-        const [y, m, d] = cleanStr.split('-').map(Number);
-        return new Date(y, m - 1, d).getTime();
-      }
-
-      if (cleanStr.includes('/')) {
-        const parts = cleanStr.split('/').map(Number);
-        if (parts.length === 3) {
-          const day = parts[0];
-          const month = parts[1];
-          const year = parts[2];
-          return new Date(year, month - 1, day).getTime();
-        }
-      }
-
-      const date = new Date(cleanStr);
-      return Number.isNaN(date.getTime()) ? Number.MAX_SAFE_INTEGER : date.getTime();
-    }
-
-    function formatDate(value) {
-      const stamp = dateValue(value);
-      if (stamp === Number.MAX_SAFE_INTEGER) return value || "Date to be confirmed";
-      const d = new Date(stamp);
-      return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
-    }
-
-    function findUrl(item) {
-      const gigUrl = item['Gig link'] || item['Gig URL'] || item['Ticket link'] || item['Link'] || item['URL'];
-      
-      if (gigUrl && gigUrl.trim()) {
-        let url = gigUrl.trim();
-        if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-        return url;
-      }
-      
-      for (const [key, val] of Object.entries(item)) {
-        const k = key.toLowerCase();
-        
-        const isExcluded = k.includes('album') || 
-                           k.includes('epk') || 
-                           k.includes('press kit') || 
-                           k.includes('listen') || 
-                           k.includes('purchase');
-
-        if (!isExcluded && (k.includes('gig') || k.includes('ticket')) && val) {
-          let url = val.trim();
-          if (url) {
-            if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-            return url;
-          }
-        }
-      }
-
-      return '';
-    }
+    const escapeHTML = Tautito.escape;
 
     function render() {
       const query = document.getElementById('search').value.trim().toLowerCase();
       const region = document.getElementById('region').value;
       const dateFilterVal = document.getElementById('date-filter').value;
-
-      let filterDateTimestamp = null;
-      if (dateFilterVal) {
-        const parts = dateFilterVal.split('-');
-        filterDateTimestamp = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])).getTime();
-      }
 
       const matches = gigs.filter(item => {
         const searchable = [
@@ -461,12 +383,7 @@
         const matchesQuery = !query || searchable.includes(query);
         const matchesRegion = !region || item['Region'] === region;
 
-        let matchesDate = true;
-        if (filterDateTimestamp !== null) {
-          const gigTime = dateValue(item['Date']);
-          matchesDate = gigTime >= filterDateTimestamp;
-        }
-
+        const matchesDate = !dateFilterVal || Tautito.dateKey(item.Date) >= dateFilterVal;
         return matchesQuery && matchesRegion && matchesDate;
       });
 
@@ -474,25 +391,26 @@
       document.getElementById('status').textContent = matches.length + (matches.length === 1 ? ' gig' : ' gigs');
       
       if (!matches.length) {
-        grid.innerHTML = '<div class="empty">No gigs match those filters.</div>';
+        grid.innerHTML = `<div class="empty">${gigs.length ? 'No gigs match those filters.' : 'No upcoming gigs are listed at the moment.'}</div>`;
         return;
       }
 
       grid.innerHTML = matches.map(item => {
         const artist = escapeHTML(item['Artist / Ensemble name'] || 'Artist to be announced');
-        const dateStr = escapeHTML(formatDate(item['Date']));
+        const dateStr = escapeHTML(Tautito.displayDate(item.Date));
         const timeStr = item['Time'] ? ' at ' + escapeHTML(item['Time'].substring(0, 5)) : '';
         const venueName = escapeHTML(item['Venue Name'] || 'Venue to be confirmed');
         const townCity = item['Town / City'] ? ', ' + escapeHTML(item['Town / City']) : '';
         const blurb = item['Gig blurb'] ? `<p class="blurb">${escapeHTML(item['Gig blurb'])}</p>` : '';
         const fee = item['Entry fee'] ? `<span class="fee">${escapeHTML(item['Entry fee'])}</span>` : '';
 
-        const rawUrl = findUrl(item);
-        const linkBtn = rawUrl ? `<a href="${escapeHTML(rawUrl)}" target="_blank" rel="noopener noreferrer" class="link-btn">Link</a>` : '';
+        const rawUrl = Tautito.webLink(item['Gig link']);
+        const linkBtn = rawUrl ? `<a href="${escapeHTML(rawUrl)}" target="_blank" rel="noopener noreferrer" class="link-btn">Gig details</a>` : '';
         const footerHtml = (fee || linkBtn) ? `<div class="card-footer">${fee}${linkBtn}</div>` : '';
 
         return `
           <article class="card">
+            ${Tautito.image(item['Gig image'], '', 'poster')}
             <h2>${artist}</h2>
             <p class="meta">${dateStr}${timeStr}</p>
             <p class="venue">${venueName}${townCity}</p>
@@ -503,29 +421,23 @@
       }).join('');
     }
 
-    fetch(CSV_URL)
-      .then(response => {
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        return response.text();
-      })
-      .then(text => {
-        gigs = parseCSV(text)
-          .sort((a, b) => dateValue(a['Date']) - dateValue(b['Date']));
-
-        const regions = [...new Set(gigs.map(g => g['Region']).filter(Boolean))].sort();
+    Tautito.load(CSV_URL, ['Artist / Ensemble name', 'Date', 'Gig image'])
+      .then(rows => {
+        const today = Tautito.nzDay();
+        gigs = rows.filter(r => r['Artist / Ensemble name'] && Tautito.dateKey(r.Date) >= today)
+          .sort((a,b) => (Tautito.dateKey(a.Date) + a.Time).localeCompare(Tautito.dateKey(b.Date) + b.Time));
+        const regions = [...new Set(gigs.map(g => g.Region).filter(Boolean))].sort();
         const select = document.getElementById('region');
-        select.innerHTML = '<option value="">All regions</option>';
-        regions.forEach(region => select.add(new Option(region, region)));
+        regions.forEach(region => select.add(new Option(region,region)));
         render();
+        document.getElementById('search').addEventListener('input', render);
+        document.getElementById('date-filter').addEventListener('change', render);
+        document.getElementById('region').addEventListener('change', render);
       })
-      .catch(error => {
-        document.getElementById('status').textContent = 'The gig listings could not be loaded.';
-        document.getElementById('gig-grid').innerHTML = `<div class="empty">${escapeHTML(error.message)}</div>`;
+      .catch(() => {
+        document.getElementById('status').textContent = 'We couldn’t load the gigs just now. Please try again shortly.';
+        document.getElementById('gig-grid').replaceChildren();
       });
-
-    document.getElementById('search').addEventListener('input', render);
-    document.getElementById('date-filter').addEventListener('change', render);
-    document.getElementById('region').addEventListener('change', render);
   </script>
 </body>
 </html>

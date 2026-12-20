@@ -200,24 +200,6 @@
       box-shadow: 0 11px 28px rgba(31, 40, 97, .12);
     }
 
-    .thumb, .placeholder {
-      width: 100%;
-      height: 220px;
-      object-fit: cover;
-    }
-
-    .placeholder {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #e2e5ed;
-      color: var(--ja-muted);
-      font-weight: 700;
-      letter-spacing: .05em;
-      text-transform: uppercase;
-      font-size: .9rem;
-    }
-
     .content {
       padding: 22px;
       display: flex;
@@ -273,7 +255,7 @@
       header { padding-top: 23px; padding-bottom: 23px; }
       nav { flex-direction: column; }
       .menu { justify-content: flex-start; gap: 5px 18px; }
-      .brand-mark { width: 58px; transform: scale(.83); transform-origin: left centre; margin-right: -7px; }
+      .brand-mark { width: 58px; transform: scale(.83); transform-origin: left center; margin-right: -7px; }
       .brand-text { letter-spacing: .22em; }
       main { padding-top: 39px; }
     }
@@ -282,6 +264,16 @@
       * { scroll-behavior: auto !important; }
       .card { transition: none; }
     }
+    .listing-image { width: 100%; height: auto; display: block; object-fit: contain; background: #f5f6fa; max-height: 26rem; }
+    .listing-image.album { aspect-ratio: 1; max-height: none; }
+    .listing-image.poster { margin: 0 0 14px; }
+    .card { overflow-wrap: anywhere; }
+    .blurb, .text { white-space: pre-line; }
+    @media (max-width: 350px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+    .submit-note { margin: -14px 0 24px; font-size: .95rem; }
+    .submit-note a { color: var(--ja-blue); font-weight: 600; text-underline-offset: 3px; }
+    .submit-note span { margin-left: .7em; font-size: .85rem; color: var(--ja-muted); display: inline-block; }
+    @media (max-width: 425px) { .submit-note span { display: block; margin: .3em 0 0; } }
   </style>
 </head>
 <body>
@@ -309,7 +301,8 @@
 
   <main>
     <h1>News</h1>
-    <p class="intro">Latest updates, announcements, and stories from the jazz community in Aotearoa.</p>
+    <p class="intro">News and notices from the jazz community in Aotearoa.</p>
+    <p class="submit-note"><a href="https://docs.google.com/forms/d/e/1FAIpQLSewflNJEudHGuDlz43KU60WBQztkhDDa5ZiG3I8JtlUMHezMA/viewform?usp=header">Send us a notice</a> <span>Google sign-in required</span></p>
     <input id="search" type="search" placeholder="Search news..." aria-label="Search news">
     <div id="status" class="status">Loading news...</div>
     <div id="grid" class="grid" aria-live="polite"></div>
@@ -317,101 +310,45 @@
 
   <footer>Jazz Aotearoa</footer>
 
+  <script src="tautito-listings.js"></script>
   <script>
     const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSp-K7dEzkbFd8mCRpZt8v153iZ9snuVK-HP_d25ze-8MMWoDb8H-Z02ygoZhPGUjFCOfS6ipR-U10i/pub?output=csv';
     let news = [];
 
-    function csv(t) {
-      const r = [];
-      let row = [], f = '', q = false;
-      for (let i = 0; i < t.length; i++) {
-        let c = t[i], n = t[i + 1];
-        if (c === '"' && q && n === '"') { f += '"'; i++; }
-        else if (c === '"') { q = !q; }
-        else if (c === ',' && !q) { row.push(f); f = ''; }
-        else if ((c === '\n' || c === '\r') && !q) {
-          if (c === '\r' && n === '\n') i++;
-          row.push(f);
-          if (row.some(v => v.trim() !== '')) r.push(row);
-          row = []; f = '';
-        } else { f += c; }
-      }
-      if (f.length || row.length) { row.push(f); r.push(row); }
-      const h = r.shift().map(h => h.trim());
-      return r.map(v => Object.fromEntries(h.map((x, i) => [x, (v[i] || '').trim()])));
-    }
-
-    function fileId(u) {
-      const m = (u || '').match(/id=([^&]+)/);
-      return m ? m[1] : null;
-    }
-
-    function thumb(u) {
-      const id = fileId(u);
-      return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w1000` : '';
-    }
-
-    function ts(v) {
-      const d = new Date(v);
-      return isNaN(d.getTime()) ? 0 : d.getTime();
-    }
-
-    function fmt(v) {
-      const d = new Date(v);
-      return isNaN(d.getTime()) ? v || '' : String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
-    }
-
-    function escapeHTML(value) {
-      return String(value || "").replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
-    }
-
-    function imageBlock(u) {
-      const x = thumb(u);
-      if (!x) return `<div class="placeholder">Jazz Aotearoa News</div>`;
-      return `<img class="thumb" src="${escapeHTML(x)}" alt="News image" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="placeholder" style="display:none">Jazz Aotearoa News</div>`;
-    }
+    const escapeHTML = Tautito.escape;
 
     function render() {
       const q = document.getElementById('search').value.toLowerCase().trim();
-      const items = news.filter(n => JSON.stringify(n).toLowerCase().includes(q));
+      const items = news.filter(n => [n.Headline,n.Text].join(' ').toLowerCase().includes(q));
       document.getElementById('status').textContent = items.length + (items.length === 1 ? ' news item' : ' news items');
       const grid = document.getElementById('grid');
       if (!items.length) {
-        grid.innerHTML = '<div class="empty">No news items match your search.</div>';
+        grid.innerHTML = news.length ? '<div class="empty">No news items match your search.</div>' : '<div class="empty">There are no recent notices.</div>';
         return;
       }
       grid.innerHTML = items.map(n => `
         <article class="card">
-          ${imageBlock(n['News Image'])}
+          ${Tautito.image(n['News Image'], '', 'story')}
           <div class="content">
             <h2 class="headline">${escapeHTML(n['Headline'] || '')}</h2>
-            <div class="date">${escapeHTML(fmt(n['Timestamp']))}</div>
+            <div class="date">${escapeHTML(Tautito.displayDate(n.Timestamp))}</div>
             <div class="text">${escapeHTML(n['Text'] || '')}</div>
           </div>
         </article>`).join('');
     }
 
-    fetch(CSV_URL)
-      .then(response => {
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        return response.text();
-      })
-      .then(text => {
-        const cutoff = new Date();
-        cutoff.setHours(0, 0, 0, 0);
-        cutoff.setDate(cutoff.getDate() - 60);
-        news = csv(text).filter(r => {
-          const isNews = (r['Submission type'] || '').toLowerCase() === 'news';
-          return isNews && ts(r['Timestamp']) >= cutoff.getTime();
-        }).sort((a, b) => ts(b['Timestamp']) - ts(a['Timestamp']));
+    Tautito.load(CSV_URL, ['Timestamp', 'Submission type', 'Headline', 'News Image'])
+      .then(rows => {
+        const cutoff = Tautito.nzDay(-60);
+        news = rows.filter(r => r['Submission type'] === 'News' && r.Headline && Tautito.dateKey(r.Timestamp) >= cutoff)
+          .sort((a,b) => Tautito.dateKey(b.Timestamp).localeCompare(Tautito.dateKey(a.Timestamp)));
         render();
+        document.getElementById('search').addEventListener('input', render);
       })
-      .catch(error => {
-        document.getElementById('status').textContent = 'News could not be loaded.';
-        document.getElementById('grid').innerHTML = `<div class="empty">${escapeHTML(error.message)}</div>`;
+      .catch(() => {
+        document.getElementById('status').textContent = 'We couldn’t load the news just now. Please try again shortly.';
+        document.getElementById('grid').replaceChildren();
       });
-
-    document.getElementById('search').addEventListener('input', render);
   </script>
 </body>
 </html>

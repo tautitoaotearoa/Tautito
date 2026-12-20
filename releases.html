@@ -200,13 +200,6 @@
       box-shadow: 0 11px 28px rgba(31, 40, 97, .12);
     }
 
-    .thumb {
-      width: 100%;
-      height: 260px;
-      object-fit: cover;
-      background: var(--ja-line);
-    }
-
     .content {
       padding: 22px;
       display: flex;
@@ -293,7 +286,7 @@
       header { padding-top: 23px; padding-bottom: 23px; }
       nav { flex-direction: column; }
       .menu { justify-content: flex-start; gap: 5px 18px; }
-      .brand-mark { width: 58px; transform: scale(.83); transform-origin: left centre; margin-right: -7px; }
+      .brand-mark { width: 58px; transform: scale(.83); transform-origin: left center; margin-right: -7px; }
       .brand-text { letter-spacing: .22em; }
       main { padding-top: 39px; }
     }
@@ -302,6 +295,16 @@
       * { scroll-behavior: auto !important; }
       .card { transition: none; }
     }
+    .listing-image { width: 100%; height: auto; display: block; object-fit: contain; background: #f5f6fa; max-height: 26rem; }
+    .listing-image.album { aspect-ratio: 1; max-height: none; }
+    .listing-image.poster { margin: 0 0 14px; }
+    .card { overflow-wrap: anywhere; }
+    .blurb, .text { white-space: pre-line; }
+    @media (max-width: 350px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+    .submit-note { margin: -14px 0 24px; font-size: .95rem; }
+    .submit-note a { color: var(--ja-blue); font-weight: 600; text-underline-offset: 3px; }
+    .submit-note span { margin-left: .7em; font-size: .85rem; color: var(--ja-muted); display: inline-block; }
+    @media (max-width: 425px) { .submit-note span { display: block; margin: .3em 0 0; } }
   </style>
 </head>
 <body>
@@ -330,6 +333,7 @@
   <main>
     <h1>New Releases</h1>
     <p class="intro">Discover the latest jazz albums and singles released across Aotearoa.</p>
+    <p class="submit-note"><a href="https://docs.google.com/forms/d/e/1FAIpQLSewflNJEudHGuDlz43KU60WBQztkhDDa5ZiG3I8JtlUMHezMA/viewform?usp=header">Submit a release</a> <span>Google sign-in required</span></p>
     <input id="search" type="search" placeholder="Search releases..." aria-label="Search releases">
     <div id="status" class="status">Loading releases...</div>
     <div id="grid" class="grid" aria-live="polite"></div>
@@ -337,152 +341,44 @@
 
   <footer>Jazz Aotearoa</footer>
 
+  <script src="tautito-listings.js"></script>
   <script>
     const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSp-K7dEzkbFd8mCRpZt8v153iZ9snuVK-HP_d25ze-8MMWoDb8H-Z02ygoZhPGUjFCOfS6ipR-U10i/pub?gid=1683360976&single=true&output=csv';
     let releases = [];
 
-    function csv(t) {
-      const r = [];
-      let row = [], f = '', q = false;
-      for (let i = 0; i < t.length; i++) {
-        let c = t[i], n = t[i + 1];
-        if (c === '"' && q && n === '"') { f += '"'; i++; }
-        else if (c === '"') { q = !q; }
-        else if (c === ',' && !q) { row.push(f); f = ''; }
-        else if ((c === '\n' || c === '\r') && !q) {
-          if (c === '\r' && n === '\n') i++;
-          row.push(f);
-          if (row.some(v => v.trim() !== '')) r.push(row);
-          row = []; f = '';
-        } else { f += c; }
-      }
-      if (f.length || row.length) { row.push(f); r.push(row); }
-      if (r.length === 0) return [];
-      const h = r.shift().map(h => h.trim());
-      return r.map(v => Object.fromEntries(h.map((x, i) => [x, (v[i] || '').trim()])));
-    }
-
-    function fileId(u) {
-      const m = (u || '').match(/id=([^&]+)/) || (u || '').match(/\/d\/([^/]+)/);
-      return m ? m[1] : null;
-    }
-
-    function thumb(u) {
-      const id = fileId(u);
-      return id ? 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1000' : (u || '');
-    }
-
-    function dateVal(v) {
-      if (!v) return Number.MAX_SAFE_INTEGER;
-      
-      const cleanStr = String(v).trim().split(' ')[0];
-
-      if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(cleanStr)) {
-        const [y, m, d] = cleanStr.split('-').map(Number);
-        return new Date(y, m - 1, d).getTime();
-      }
-
-      if (cleanStr.includes('/')) {
-        const parts = cleanStr.split('/').map(Number);
-        if (parts.length === 3) {
-          const day = parts[0];
-          const month = parts[1];
-          const year = parts[2];
-          return new Date(year, month - 1, day).getTime();
-        }
-      }
-
-      const d = new Date(cleanStr);
-      return isNaN(d.getTime()) ? Number.MAX_SAFE_INTEGER : d.getTime();
-    }
-
-    function fmt(v) {
-      const stamp = dateVal(v);
-      if (stamp === Number.MAX_SAFE_INTEGER) return v || '';
-      const d = new Date(stamp);
-      return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
-    }
-
-    function escapeHTML(value) {
-      return String(value || "").replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','\'':'&#39;','"':'&quot;'}[char]));
-    }
-
-    // Specific lookup for Column R (Album Image)
-    function getAlbumImage(row) {
-      const direct = row['Album Image'] || row['Album image'] || row['Album cover'] || row['Cover image'] || row['Cover Art'];
-      if (direct && direct.trim()) return direct.trim();
-
-      for (const [k, v] of Object.entries(row)) {
-        const keyLower = k.toLowerCase();
-        if (keyLower.includes('album image') || keyLower.includes('album artwork') || keyLower.includes('cover image')) {
-          if (v && v.trim()) return v.trim();
-        }
-      }
-      return '';
-    }
-
-    // Specific lookup for Column O (Album Blurb)
-    function getAlbumBlurb(row) {
-      const direct = row['Album blurb'] || row['Album Blurb'] || row['Blurb'] || row['Description'];
-      if (direct && direct.trim()) return direct.trim();
-
-      for (const [k, v] of Object.entries(row)) {
-        const keyLower = k.toLowerCase();
-        if (keyLower.includes('blurb') || keyLower.includes('description')) {
-          if (v && v.trim()) return v.trim();
-        }
-      }
-      return '';
-    }
-
-    function getFieldValue(row, candidates) {
-      for (const [k, v] of Object.entries(row)) {
-        const keyLower = k.toLowerCase();
-        if (candidates.some(c => keyLower.includes(c)) && v) {
-          return v;
-        }
-      }
-      return '';
-    }
+    const escapeHTML = Tautito.escape;
 
     function render() {
       const q = document.getElementById('search').value.toLowerCase().trim();
       const gridElem = document.getElementById('grid');
-      const items = releases.filter(r => JSON.stringify(r).toLowerCase().includes(q));
+      const items = releases.filter(r => [r.Artist,r['Album / track title'],r.Label,r['Album blurb']].join(' ').toLowerCase().includes(q));
       
       document.getElementById('status').textContent = items.length + (items.length === 1 ? ' release' : ' releases');
       
       if (!items.length) {
-        gridElem.innerHTML = '<div class="empty">No releases match your search.</div>';
+        gridElem.innerHTML = releases.length ? '<div class="empty">No releases match your search.</div>' : '<div class="empty">There are no new releases listed at the moment.</div>';
         return;
       }
 
       gridElem.innerHTML = items.map(r => {
-        const imgUrl = getAlbumImage(r);
-        const imgTag = imgUrl ? '<img class="thumb" src="' + escapeHTML(thumb(imgUrl)) + '" alt="' + escapeHTML(r['Album / track title'] || 'Album cover') + '">' : '';
-        
+        const imgTag = Tautito.image(r['Album image'], 'Cover of ' + r['Album / track title'], 'album');
         const artist = escapeHTML(r['Artist'] || 'Artist Name');
         const title = escapeHTML(r['Album / track title'] || r['Title'] || 'Untitled');
         const label = escapeHTML(r['Label'] || '');
-        const dateStr = escapeHTML(fmt(r['Release date'] || r['Date']));
+        const dateStr = escapeHTML(Tautito.displayDate(r['Release date']));
         const metaSep = (label && dateStr) ? ' • ' : '';
         
-        const rawBlurb = getAlbumBlurb(r);
+        const rawBlurb = r['Album blurb'];
         const blurbText = rawBlurb ? '<p class="blurb">' + escapeHTML(rawBlurb) + '</p>' : '';
         
         let buttonsHtml = '';
-        const listenLink = getFieldValue(r, ['listening', 'purchase', 'listen']);
-        if (listenLink) {
-          let url = listenLink.trim();
-          if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-          buttonsHtml += '<a target="_blank" rel="noopener noreferrer" href="' + escapeHTML(url) + '">Listen</a>';
+        for (const [field, caption] of [['Listening / purchase link','Listen'], ['Electronic Press Kit / Press Release','Press kit']]) {
+          const url = Tautito.webLink(r[field]);
+          if (url) buttonsHtml += '<a target="_blank" rel="noopener noreferrer" href="' + escapeHTML(url) + '">' + caption + '</a>';
         }
-        
-        const epkLink = getFieldValue(r, ['electronic press kit', 'epk', 'press kit']);
-        if (epkLink) {
-          let url = epkLink.trim();
-          if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-          buttonsHtml += '<a target="_blank" rel="noopener noreferrer" href="' + escapeHTML(url) + '">EPK</a>';
+        const email = r['Contact email address (will be publicly visible)'] || '';
+        if (/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(email)) {
+          buttonsHtml += '<a href="mailto:' + escapeHTML(email) + '">Contact</a>';
         }
         const buttonsContainer = buttonsHtml ? '<div class="buttons">' + buttonsHtml + '</div>' : '';
 
@@ -499,22 +395,17 @@
       }).join('');
     }
 
-    fetch(CSV_URL)
-      .then(response => {
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        return response.text();
-      })
-      .then(text => {
-        releases = csv(text)
-          .sort((a, b) => dateVal(b['Release date'] || b['Date']) - dateVal(a['Release date'] || a['Date']));
+    Tautito.load(CSV_URL, ['Artist', 'Album / track title', 'Release date', 'Album image'])
+      .then(rows => {
+        releases = rows.filter(r => r.Artist && r['Album / track title'] && Tautito.dateKey(r['Release date']))
+          .sort((a,b) => Tautito.dateKey(b['Release date']).localeCompare(Tautito.dateKey(a['Release date'])));
         render();
+        document.getElementById('search').addEventListener('input', render);
       })
-      .catch(error => {
-        document.getElementById('status').textContent = 'Releases could not be loaded.';
-        document.getElementById('grid').innerHTML = '<div class="empty">' + escapeHTML(error.message) + '</div>';
+      .catch(() => {
+        document.getElementById('status').textContent = 'We couldn’t load the releases just now. Please try again shortly.';
+        document.getElementById('grid').replaceChildren();
       });
-
-    document.getElementById('search').addEventListener('input', render);
   </script>
 </body>
 </html>
