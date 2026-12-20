@@ -1,0 +1,23 @@
+---
+layout: default
+---
+<p class="feature-intro">{% assign feature = site.data.sections | where: "id", page.section | first %}{{ feature.description }}</p>
+<div class="grid">
+  {% assign count = 0 %}
+  {% for post in site.posts %}
+    {% if post.categories contains page.section and post.listed != false %}
+      {% assign count = count | plus: 1 %}
+      <article class="card">
+        {% if post.image %}<img class="listing-image" src="{{ post.image | relative_url }}" alt="{{ post.image_alt | default: '' | escape }}" loading="lazy">{% endif %}
+        <div class="content">
+          <h2><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h2>
+          <div class="date">{{ post.date | date: "%-d %B %Y" }}</div>
+          <p class="blurb">{{ post.excerpt | strip_html | truncate: 180 | escape }}</p>
+        </div>
+      </article>
+    {% endif %}
+  {% endfor %}
+  {% if count == 0 %}
+    <div class="empty">{{ page.empty }} <a href="{{ '/gigs.html' | relative_url }}">Browse the gig guide</a></div>
+  {% endif %}
+</div>

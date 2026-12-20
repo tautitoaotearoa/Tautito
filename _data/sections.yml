@@ -1,0 +1,21 @@
+- id: gigs
+  name: Gigs
+  description: Find a gig by date or region.
+- id: releases
+  name: Releases
+  description: Listen to new recordings from Aotearoa.
+- id: news
+  name: News
+  description: Read notices from the jazz community.
+- id: reviews
+  name: Reviews
+  feature: true
+  description: Reviews of live shows and recordings.
+- id: interviews
+  name: The Five Spot
+  feature: true
+  description: Five questions for a local jazz musician.
+- id: throwbacks
+  name: Throwbacks
+  feature: true
+  description: A look back at jazz in Aotearoa.
