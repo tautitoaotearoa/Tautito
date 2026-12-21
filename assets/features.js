@@ -22,14 +22,22 @@
     return '<figure>' + img + credit + '</figure>';
   }
 
+  // A question can be explicitly labelled or stand on its own line.
+  // An answer marked A: stays an answer even when it ends in a question mark.
+  function interviewLine(s) {
+    const marker = /^(q(?:uestion)?|a(?:nswer)?)\s*(?:\d+\s*)?[:：]\s*/i.exec(s);
+    const question = marker ? /^q/i.test(marker[1]) : /\?[”"’']?$/.test(s);
+    return {question, text: marker ? s.slice(marker[0].length) : s};
+  }
+
   function paragraphs(text) {
     const blocks = text.replace(/\r\n?/g, '\n').split(/\n[ \t]*\n+/);
     const interview = section === 'interviews';
-    const parts = interview ? blocks.flatMap(b => b.split(/\n(?=\s*[QA]\s*:)/i)) : blocks;
+    const parts = interview ? blocks.flatMap(b => b.split(/\n/)) : blocks;
     return parts.map(s => s.trim()).filter(Boolean).map(s => {
-      const match = interview && /^([QA])\s*:\s*([\s\S]+)/i.exec(s);
-      const line = safe(match ? match[2] : s);
-      return match && match[1].toUpperCase() === 'Q'
+      const part = interview ? interviewLine(s) : {text: s};
+      const line = safe(part.text);
+      return part.question
         ? '<p class="question"><strong>' + line + '</strong></p>'
         : '<p>' + line + '</p>';
     }).join('');
@@ -44,11 +52,13 @@
 
   function card(row) {
     const first = row.Article.split(/\r?\n/)[0];
-    const intro = section === 'interviews' ? first.replace(/^Q\s*:\s*/i, '') : first;
+    const lead = section === 'interviews' ? interviewLine(first.trim()) : {text: first};
+    const intro = lead.text;
     const excerpt = intro.length > 180 ? intro.slice(0,177).replace(/\s+\S*$/, '') + '…' : intro;
+    const summary = lead.question ? '<strong class="interview-question">' + safe(excerpt) + '</strong>' : safe(excerpt);
     return '<article class="card">' + picture(row, false) + '<div class="content"><h2>' +
       '<a href="?article=' + encodeURIComponent(row.ID) + '">' + safe(row.Title) + '</a></h2>' +
-      meta(row) + '<p class="blurb">' + safe(excerpt) + '</p></div></article>';
+      meta(row) + '<p class="blurb">' + summary + '</p></div></article>';
   }
 
   function showArticle(row) {
