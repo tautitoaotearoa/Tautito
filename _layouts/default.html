@@ -4,10 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#243482">
+  {% if page.section == 'write' %}<meta name="robots" content="noindex, nofollow">{% endif %}
   <title>{% unless page.section == "home" %}{{ page.title | escape }} | {% endunless %}Tautito</title>
   <link rel="icon" href="{{ '/assets/tautito.svg' | relative_url }}#icon" type="image/svg+xml">
   <link rel="preload" href="{{ '/assets/fonts/dm-sans.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{{ '/assets/tautito.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/tautito.css' | relative_url }}?v={{ site.github.build_revision | default: '20261222' }}">
 </head>
 {% assign current = page.section | default: page.category %}
 {% assign section = site.data.sections | where: 'id', current | first %}
