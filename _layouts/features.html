@@ -24,4 +24,4 @@ layout: default
   {% endif %}
 </div>
 <script src="{{ '/tautito-listings.js' | relative_url }}"></script>
-<script src="{{ '/assets/features.js' | relative_url }}"></script>
+<script src="{{ '/assets/features.js' | relative_url }}?v={{ site.github.build_revision | default: '20261222' }}"></script>
