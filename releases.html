@@ -51,6 +51,11 @@ accent: releases
         const url = Tautito.webLink(r[field]);
         if (url) buttonsHtml += '<a target="_blank" rel="noopener noreferrer" href="' + escapeHTML(url) + '">' + caption + '</a>';
       }
+      // Only the ID of an approved review is provided, never a contributed URL.
+      const review = r['Review ID'];
+      if (/^f[0-9]+$/.test(review || '')) {
+        buttonsHtml += '<a href="reviews.html?article=' + review + '">Read review</a>';
+      }
       const email = r['Contact email address (will be publicly visible)'] || '';
       if (/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(email)) {
         buttonsHtml += '<a href="mailto:' + escapeHTML(email) + '">Contact</a>';
