@@ -72,7 +72,8 @@ accent: releases
 
   Tautito.load(CSV_URL, ['Artist', 'Album / track title', 'Release date', 'Album image'])
     .then(rows => {
-      releases = rows.filter(r => r.Artist && r['Album / track title'] && Tautito.dateKey(r['Release date']))
+      const cutoff = Tautito.nzDay(-60);
+      releases = rows.filter(r => r.Artist && r['Album / track title'] && Tautito.dateKey(r['Release date']) >= cutoff)
         .sort((a,b) => Tautito.dateKey(b['Release date']).localeCompare(Tautito.dateKey(a['Release date'])));
       render();
       document.getElementById('search').addEventListener('input', render);
