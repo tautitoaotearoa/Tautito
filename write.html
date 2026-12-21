@@ -1,0 +1,83 @@
+---
+layout: default
+section: write
+title: Write a feature
+lead: Write a
+accent: feature
+---
+<style>
+  .writer { max-width: 52rem; margin-block: 1.5rem 4rem; }
+  .writer label { display: block; font-size: 1.5rem; font-weight: 650; }
+  .writer p { margin: .5rem 0 1rem; max-width: 60ch; }
+  .writer textarea {
+    width: 100%; min-height: 16rem; height: 44vh; padding: 1rem 1.25rem;
+    border: 2px solid var(--light); border-radius: .3rem; resize: vertical;
+    color: #18234f; background: #fffcf3; font: inherit; line-height: 1.6;
+  }
+  .writer .count { margin: .25rem 0 1.25rem; color: var(--light); font-size: 1rem; }
+  .writer .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem 1.5rem; }
+  .writer button {
+    border: 0; border-radius: .25rem; padding: .6rem 1rem; cursor: pointer;
+    color: var(--blue); background: white; font: inherit; font-weight: 700;
+  }
+  .writer button:disabled { cursor: default; opacity: .7; }
+  .writer a { font-weight: 700; }
+  .writer #copy-status { margin-top: 1rem; }
+</style>
+<section class="writer" aria-label="Feature draft">
+  <label for="article">Article</label>
+  <p id="guidance">Leave a blank line between paragraphs. For The Five Spot, start questions with Q: and answers with A: on separate lines.</p>
+  <textarea id="article" rows="14" aria-describedby="guidance" placeholder="Write or paste your piece here…" autocomplete="off"></textarea>
+  <p class="count"><span id="count">0 words</span> · Keep your own copy. This page doesn’t save drafts.</p>
+  <p id="next">Copy your piece and paste it into Article on the Google Form. You can add a photo there.</p>
+  <div class="actions">
+    <button type="button" id="copy" disabled>Copy article</button>
+    <a id="continue" hidden target="_blank" rel="noopener noreferrer">Open submission form ↗</a>
+  </div>
+  <p role="status" id="copy-status"></p>
+  <noscript>Copy the text manually and use the form link sent by your editor.</noscript>
+</section>
+<script>
+(() => {
+  const article = document.getElementById('article');
+  const copy = document.getElementById('copy');
+  const status = document.getElementById('copy-status');
+  const link = document.getElementById('continue');
+
+  function update() {
+    const words = article.value.trim().match(/\S+/g)?.length || 0;
+    document.getElementById('count').textContent = words + (words === 1 ? ' word' : ' words');
+    copy.disabled = !words;
+    status.textContent = '';
+  }
+  article.addEventListener('input', update);
+  window.addEventListener('pageshow', update);
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(article.value);
+      status.textContent = 'Copied. Paste your text into Article on the form. It goes to the editor when you submit the form.';
+    } catch {
+      article.focus();
+      article.select();
+      status.textContent = 'Your text is selected. Use Copy on your device, then paste into Article on the form.';
+    }
+  });
+
+  // The invite carries the form ID. Only accept Tautito’s contributor form.
+  // Never send draft text in the address, or store it on the site.
+  async function formLink() {
+    const id = location.hash.slice(1);
+    if (!/^[\w-]{56}$/.test(id)) return false;
+    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id));
+    const hex = Array.from(new Uint8Array(bytes), n => n.toString(16).padStart(2, '0')).join('');
+    if (hex !== '236657da1d5d39bdd3178aa5523e051c5dea653fea8b5f704193a3f4c0952be7') return false;
+    link.href = 'https://docs.google.com/forms/d/e/' + id + '/viewform?usp=header';
+    link.hidden = false;
+    return true;
+  }
+  formLink().catch(() => false).then(valid => {
+    if (!valid) document.getElementById('next').textContent =
+      'Use the link from your editor to open the submission form. Copy your piece and paste it into Article.';
+  });
+})();
+</script>
