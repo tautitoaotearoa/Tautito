@@ -8,6 +8,31 @@
   const {section, name} = grid.dataset;
   const category = {reviews:'Review', interviews:'The Five Spot', throwbacks:'Throwback'}[section];
   const selected = new URLSearchParams(location.search).get('article');
+  // Keep preview pieces readable by link, but out of search snippets and results.
+  const samples = new Set(['f4007092971985', 'f4007093233256', 'f4007093713063']);
+  const sectionURL = document.querySelector('meta[property="og:url"]')?.content;
+  function noIndex() {
+    if (document.querySelector('meta[name="robots"]')) return;
+    const tag = document.createElement('meta');
+    tag.name = 'robots';
+    tag.content = 'noindex';
+    document.head.append(tag);
+  }
+
+  // The directory aliases and the .html pages show the same stories.
+  // Keep the article ID, but drop tracking parameters from the preferred URL.
+  if (sectionURL) {
+    const canonical = document.createElement('link');
+    canonical.rel = 'canonical';
+    canonical.href = sectionURL;
+    if (selected && /^f[0-9-]+$/.test(selected)) {
+      canonical.href += '?article=' + encodeURIComponent(selected);
+      document.querySelector('meta[property="og:url"]').content = canonical.href;
+    }
+    document.head.append(canonical);
+  }
+  if (samples.has(selected)) noIndex();
+
   const fields = ['ID','Date','Section','Title','Byline','Article','Image','Credit','Description'];
   const safe = Tautito.escape;
   const longDate = new Intl.DateTimeFormat('en-NZ', {timeZone:'UTC', day:'numeric', month:'long', year:'numeric'});
@@ -56,9 +81,37 @@
     const intro = lead.text;
     const excerpt = intro.length > 180 ? intro.slice(0,177).replace(/\s+\S*$/, '') + '…' : intro;
     const summary = lead.question ? '<strong class="interview-question">' + safe(excerpt) + '</strong>' : safe(excerpt);
-    return '<article class="card">' + picture(row, false) + '<div class="content"><h2>' +
-      '<a href="?article=' + encodeURIComponent(row.ID) + '">' + safe(row.Title) + '</a></h2>' +
+    const preview = samples.has(row.ID) ? ' data-nosnippet' : '';
+    return '<article class="card">' + picture(row, false) + '<div class="content"' + preview + '><h2>' +
+      '<a href="' + safe(sectionURL ? new URL(sectionURL).pathname : '') + '?article=' + encodeURIComponent(row.ID) + '">' + safe(row.Title) + '</a></h2>' +
       meta(row) + '<p class="blurb">' + summary + '</p></div></article>';
+  }
+
+  function describeArticle(row) {
+    const text = row.Article.replace(/\s+/g, ' ').trim();
+    const summary = text.length > 155 ? text.slice(0, 154).replace(/\s+\S*$/, '') + '…' : text;
+    const set = (selector, value) => {
+      const tag = document.querySelector(selector);
+      if (tag) tag.content = value;
+    };
+    set('meta[name="description"]', summary);
+    set('meta[property="og:description"]', summary);
+    set('meta[property="og:title"]', document.title);
+    set('meta[property="og:type"]', 'article');
+    const schema = document.createElement('script');
+    schema.type = 'application/ld+json';
+    schema.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: row.Title,
+      url: document.querySelector('link[rel="canonical"]')?.href,
+      author: { '@type': 'Person', name: row.Byline },
+      datePublished: Tautito.dateKey(row.Date) || undefined,
+      inLanguage: 'en-NZ',
+      articleSection: name,
+      publisher: { '@type': 'Organization', name: 'Tautito' }
+    });
+    document.head.append(schema);
   }
 
   function showArticle(row) {
@@ -70,6 +123,9 @@
       document.querySelector('.heading h1').textContent = row.Title;
       document.title = row.Title + ' | Tautito';
       document.body.classList.add('reading');
+      if (!samples.has(row.ID)) describeArticle(row);
+    } else {
+      noIndex();
     }
   }
 

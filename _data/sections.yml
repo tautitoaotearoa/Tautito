@@ -1,21 +1,33 @@
 - id: gigs
   name: Gigs
-  description: Find a gig by date or region.
+  description: Find live jazz by date or region.
+  search_title: NZ jazz gig guide | Tautito
+  summary: Find upcoming jazz gigs and festivals around New Zealand. Filter listings by date or region and search for a venue or musician.
 - id: releases
   name: Releases
-  description: Listen to new recordings from Aotearoa.
+  description: Listen to new recordings by NZ jazz musicians.
+  search_title: New Zealand jazz releases | Tautito
+  summary: Hear the latest albums and singles by jazz musicians from Aotearoa. Browse recent and upcoming releases, with links to listen or buy.
 - id: news
   name: News
   description: Read notices from the jazz community.
+  search_title: NZ jazz news and community notices | Tautito
+  summary: Read news from musicians and promoters across the New Zealand jazz scene. Search the notices or send in news from your part of Aotearoa.
 - id: reviews
   name: Reviews
   feature: true
-  description: Reviews of live shows and recordings.
+  description: Reviews of New Zealand jazz gigs and recordings.
+  search_title: New Zealand jazz reviews | Tautito
+  summary: Read reviews of live jazz around Aotearoa and recordings by New Zealand jazz musicians, written by people in the local scene.
 - id: interviews
   name: The Five Spot
   feature: true
   description: Five questions for a local jazz musician.
+  search_title: The Five Spot – NZ jazz interviews | Tautito
+  summary: Get to know jazz musicians from around Aotearoa. In each Five Spot interview, one musician answers five questions about their life in music.
 - id: throwbacks
   name: Throwbacks
   feature: true
   description: A look back at jazz in Aotearoa.
+  search_title: Throwbacks from New Zealand jazz history | Tautito
+  summary: Look back at the New Zealand jazz scene through personal stories about the musicians and gigs that helped shape jazz in Aotearoa.

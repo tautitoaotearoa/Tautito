@@ -1,0 +1,45 @@
+{% if page.section == 'write' or page.listed == false %}
+  <title>{{ page.title | escape }} | Tautito</title>
+  <meta name="robots" content="noindex, nofollow">
+{% else %}
+  {% assign home = '/' | absolute_url %}
+  {% assign search_title = page.title | append: ' | Tautito' %}
+  {% assign summary = page.excerpt | default: '' | strip_html | normalize_whitespace | truncate: 155 %}
+  {% assign primary = page.url | absolute_url %}
+  {% if page.section == 'home' %}
+    {% assign search_title = page.search_title %}
+    {% assign summary = page.description %}
+    {% assign primary = home %}
+  {% elsif page.section %}
+    {% assign search_title = section.search_title %}
+    {% assign summary = section.summary %}
+    {% assign primary = section.id | append: '.html' | absolute_url %}
+  {% endif %}
+  <title>{{ search_title | escape }}</title>
+  <meta name="description" content="{{ summary | escape }}">
+  {% if page.section and section.feature %}
+    <!-- Each ?article= URL has its own canonical link, set by features.js. -->
+  {% else %}
+    <link rel="canonical" href="{{ primary | escape }}">
+  {% endif %}
+  <meta property="og:site_name" content="Tautito">
+  <meta property="og:locale" content="en_NZ">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ primary | escape }}">
+  <meta property="og:title" content="{{ search_title | escape }}">
+  <meta property="og:description" content="{{ summary | escape }}">
+  {% if page.section == 'home' %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Tautito",
+    "url": {{ home | jsonify }},
+    "description": {{ summary | jsonify }},
+    "inLanguage": "en-NZ",
+    "about": {"@type": "Thing", "name": "New Zealand jazz", "alternateName": "NZ jazz"},
+    "spatialCoverage": {"@type": "Country", "name": "New Zealand"}
+  }
+  </script>
+  {% endif %}
+{% endif %}

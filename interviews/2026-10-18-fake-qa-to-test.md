@@ -3,6 +3,7 @@ layout: default
 title: "In the Shed with Nathan Haines"
 date: 2026-10-18
 category: interviews
+listed: false
 image: /assets/images/nathan.jpg
 ---
 
