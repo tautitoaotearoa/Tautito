@@ -24,9 +24,8 @@ accent: guide
 <noscript>Turn on JavaScript to load the listings.</noscript>
 <div id="gig-grid" class="grid"></div>
 
-<script src="tautito-listings.js"></script>
+<script src="{{ '/tautito-listings.js' | relative_url }}?v={{ site.github.build_revision | default: '20261224' }}"></script>
 <script>
-  const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSp-K7dEzkbFd8mCRpZt8v153iZ9snuVK-HP_d25ze-8MMWoDb8H-Z02ygoZhPGUjFCOfS6ipR-U10i/pub?gid=545011535&single=true&output=csv";
   let gigs = [];
 
   const escapeHTML = Tautito.escape;
@@ -88,14 +87,12 @@ accent: guide
     }).join('');
   }
 
-  Tautito.load(CSV_URL, ['Artist / Ensemble name', 'Date', 'Gig image'])
+  Tautito.upcomingGigs()
     .then(rows => {
-      const today = Tautito.nzDay();
-      gigs = rows.filter(r => r['Artist / Ensemble name'] && Tautito.dateKey(r.Date) >= today)
-        .sort((a,b) => (Tautito.dateKey(a.Date) + a.Time).localeCompare(Tautito.dateKey(b.Date) + b.Time));
-      const regions = [...new Set(gigs.map(g => g.Region).filter(Boolean))].sort();
+      gigs = rows;
       const select = document.getElementById('region');
-      regions.forEach(region => select.add(new Option(region,region)));
+      const requestedRegion = new URLSearchParams(window.location.search).get('region') || '';
+      Tautito.populateGigRegions(select, gigs, requestedRegion);
       render();
       document.getElementById('search').addEventListener('input', render);
       document.getElementById('date-filter').addEventListener('change', render);

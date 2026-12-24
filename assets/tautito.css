@@ -280,6 +280,49 @@ footer a:hover { text-decoration: underline; }
 .home .send a:hover { border-color: white; }
 .home .send small { font-size: .8125rem; }
 
+/* Gig guide gateway: no individual gigs on the homepage. */
+.home-gig-guide {
+  margin: 0 var(--edge) clamp(1.6rem, 2.6vw, 2.25rem);
+  padding: clamp(1.3rem, 2.1vw, 1.85rem);
+  background: #146f70;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1.4rem 2rem;
+  align-items: center;
+  min-height: 10rem;
+}
+.home-gig-copy h2 {
+  font-size: clamp(2rem, 3.08vw, 2.65rem);
+  font-weight: 650; line-height: 1.12; letter-spacing: -.015em;
+}
+.home-gig-copy p { margin-top: .75rem; font-size: clamp(1.125rem, 1.68vw, 1.45rem); line-height: 1.35; }
+.home-gig-form {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: end; gap: 1rem; min-width: 0;
+}
+.home-gig-form label { display: grid; gap: .4rem; min-width: 0; font-size: 1rem; font-weight: 550; }
+.home-gig-form select, .home-gig-form button {
+  width: 100%; min-width: 0; height: 3.4rem; padding: .6rem .9rem;
+  font: inherit; font-size: clamp(1.0625rem, 1.42vw, 1.25rem);
+  border: 1.5px solid #b1e6df; border-radius: 0;
+}
+.home-gig-form select { background: #105f62; color: white; padding-right: .75rem; }
+.home-gig-form button {
+  display: flex; justify-content: space-between; align-items: center; gap: .5rem;
+  border-color: white; background: white; color: var(--blue);
+  text-align: left; font-weight: 700; cursor: pointer;
+}
+.home-gig-form button span { font-size: 1.35em; line-height: 1; }
+.home-gig-form button:hover { background: #d7f6ef; border-color: #d7f6ef; }
+.home-gig-guide + .home-features > h2 { border-top: 0; padding-top: 0; }
+@media (max-width: 60rem) {
+  .home-gig-guide { grid-template-columns: 1fr; min-height: 0; gap: 1.2rem; }
+  .home-gig-form { max-width: 34rem; }
+}
+@media (max-width: 31rem) {
+  .home-gig-form { grid-template-columns: 1fr; gap: .75rem; }
+}
+
 .home-features { margin: 0 var(--edge) clamp(2rem, 4vw, 3.25rem); }
 .home-features > h2 {
   border-top: 1px solid var(--rule);

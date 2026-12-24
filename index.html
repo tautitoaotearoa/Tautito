@@ -13,6 +13,21 @@ description: Explore the NZ jazz scene with Tautito. Find gigs across Aotearoa a
   {% include submit.html %}
 </section>
 
+<section class="home-gig-guide" aria-labelledby="gig-guide-heading">
+  <div class="home-gig-copy">
+    <h2 id="gig-guide-heading">Gig guide</h2>
+    <p>Find live jazz across Aotearoa.</p>
+  </div>
+  <form class="home-gig-form" action="{{ '/gigs.html' | relative_url }}" method="get">
+    <label for="home-gig-region">Region
+      <select id="home-gig-region" name="region">
+        <option value="">All regions</option>
+      </select>
+    </label>
+    <button type="submit">Browse gigs <span aria-hidden="true">→</span></button>
+  </form>
+</section>
+
 <section class="home-features" aria-labelledby="latest-features-heading"
          data-root="{{ '/' | relative_url }}">
   <h2 id="latest-features-heading">Latest features</h2>

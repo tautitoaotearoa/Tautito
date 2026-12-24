@@ -52,6 +52,27 @@ const Tautito = (() => {
     const {year,month,day} = Object.fromEntries(parts.map(p => [p.type,Number(p.value)]));
     return new Date(Date.UTC(year,month-1,day+offset)).toISOString().slice(0,10);
   }
+  // Both the homepage region selector and the gig guide use the same public feed.
+  const gigFeed = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSp-K7dEzkbFd8mCRpZt8v153iZ9snuVK-HP_d25ze-8MMWoDb8H-Z02ygoZhPGUjFCOfS6ipR-U10i/pub?gid=545011535&single=true&output=csv';
+  async function upcomingGigs() {
+    const rows = await load(gigFeed, ['Artist / Ensemble name', 'Date', 'Region', 'Gig image']);
+    const today = nzDay();
+    return rows.filter(r => r['Artist / Ensemble name'] && dateKey(r.Date) >= today)
+      .sort((a,b) => (dateKey(a.Date) + (a.Time || '')).localeCompare(dateKey(b.Date) + (b.Time || '')));
+  }
+  function gigRegions(gigs) {
+    return [...new Set(gigs.map(g => g.Region).filter(Boolean))].sort();
+  }
+  function populateGigRegions(select, gigs, requested = '') {
+    const regions = gigRegions(gigs);
+    // Preserve a valid-looking region from a shared URL even when all its gigs expire.
+    if (requested && requested.length <= 100 && !/[\u0000-\u001f\u007f]/u.test(requested) && !regions.includes(requested)) {
+      regions.push(requested);
+      regions.sort();
+    }
+    regions.forEach(region => select.add(new Option(region, region)));
+    if (regions.includes(requested)) select.value = requested;
+  }
   const displayDate = value => dateKey(value).split('-').reverse().join('/');
   function webLink(value) {
     const raw = (value || '').trim();
@@ -88,5 +109,5 @@ const Tautito = (() => {
     if (fallback) { delete img.dataset.fallback; img.src = fallback; }
     else img.remove();
   }, true);
-  return {load, csv, dateKey, nzDay, displayDate, webLink, escape, image};
+  return {load, csv, dateKey, nzDay, displayDate, webLink, escape, image, upcomingGigs, gigRegions, populateGigRegions};
 })();

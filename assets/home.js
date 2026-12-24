@@ -70,3 +70,14 @@
     status.textContent = 'Features couldn’t be loaded just now. Please try again shortly.';
   });
 })();
+
+// Load only the available region choices; never render gig listings on the homepage.
+(() => {
+  const select = document.getElementById('home-gig-region');
+  if (!select) return;
+  Tautito.upcomingGigs().then(gigs => {
+    Tautito.populateGigRegions(select, gigs);
+  }).catch(() => {
+    // The native form still links to the complete gig guide if the feed is unavailable.
+  });
+})();
