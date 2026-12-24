@@ -246,3 +246,88 @@ footer a:hover { text-decoration: underline; }
 }
 .feature-story:has(.question) p:not(.question, .meta) { font-weight: 400; }
 .feature-story .question + p { margin-top: .4em; }
+
+/* Compact editorial homepage. The inner pages retain their existing layout. */
+.home .mast {
+  grid-template-areas: "brand nav";
+  grid-template-columns: minmax(15rem, 22rem) minmax(0, 1fr);
+  gap: 1rem 2rem;
+  align-items: center;
+  margin-top: clamp(1.25rem, 2.3vw, 2.25rem);
+  padding-bottom: clamp(1rem, 2vw, 1.6rem);
+  border-bottom: 1px solid var(--rule);
+}
+.home .brand { width: clamp(17rem, 28vw, 22rem); max-width: 100%; }
+.home .mast nav {
+  flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-end;
+  gap: .1rem clamp(.75rem, 1.45vw, 1.4rem);
+  font-size: clamp(1rem, 1.4vw, 1.2rem); font-weight: 580; line-height: 1.25;
+  margin: 0; text-align: left;
+}
+.home .mast nav a { margin: 0; min-height: 2.75rem; white-space: nowrap; }
+.home .mast nav a[aria-current] { text-decoration: underline; text-decoration-color: #73dcca; text-underline-offset: .45em; }
+.home .mast nav a[aria-current]::after { display: none; }
+.home .welcome {
+  display: flex; align-items: center; justify-content: space-between; gap: 1.25rem 2.5rem;
+  margin: clamp(1.5rem, 3vw, 2.5rem) var(--edge) clamp(1.5rem, 3vw, 2.5rem);
+  line-height: 1.35;
+}
+.home h1 { font-size: clamp(2.25rem, 3.8vw, 3.75rem); line-height: 1.09; letter-spacing: -.025em; }
+.home h1 span { display: inline; color: #73dcca; }
+.home .welcome p { max-width: none; margin-top: .55rem; font-size: clamp(1.125rem, 1.7vw, 1.4rem); }
+.home .welcome .send { flex: 0 0 auto; margin: 0; }
+.home .send a { font-size: 1.0625rem; border-color: #73dcca; padding: .65em 1.1em; }
+.home .send a:hover { border-color: white; }
+.home .send small { font-size: .8125rem; }
+
+.home-features { margin: 0 var(--edge) clamp(2rem, 4vw, 3.25rem); }
+.home-features > h2 {
+  border-top: 1px solid var(--rule);
+  padding-top: 1rem; margin-bottom: 1rem;
+  font-size: clamp(1.25rem, 2vw, 1.65rem); font-weight: 650;
+}
+.home-feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2.4vw, 2rem); align-items: stretch; }
+.home-feature {
+  display: flex; align-items: flex-start; gap: clamp(.9rem, 1.7vw, 1.4rem);
+  min-width: 0; border-top: 1px solid var(--rule);
+  padding-block: 1rem; overflow-wrap: anywhere;
+}
+.home-feature figure { flex: 0 0 40%; margin: 0; min-width: 0; }
+.home-feature figure:not(:has(img)) { display: none; }
+.home-feature .home-feature-image {
+  width: 100%; height: auto; aspect-ratio: 4 / 3; max-height: none;
+  object-fit: cover; object-position: center;
+}
+.home-feature figcaption { margin-top: .35rem; font-size: .8125rem; line-height: 1.35; color: var(--light); }
+.home-feature-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .45rem; }
+.home-feature-category { color: #73dcca; font-size: .9rem; font-weight: 650; }
+.home-feature h3 { margin: 0; font-size: clamp(1.375rem, 2.05vw, 1.9rem); line-height: 1.12; font-weight: 550; letter-spacing: -.01em; }
+.home-feature h3 a { text-decoration: none; }
+.home-feature h3 a:hover { text-decoration: underline; }
+.home-feature-meta { font-size: .9rem; color: var(--light); line-height: 1.35; }
+.home-feature-excerpt { font-size: 1rem; line-height: 1.5; }
+.home-feature-read {
+  display: inline-flex; align-items: center; gap: .45rem; width: fit-content;
+  min-height: 2.75rem; margin-top: .1rem; font-size: 1rem; font-weight: 650; text-decoration: none;
+}
+.home-feature-read span { font-size: 1.2em; color: #73dcca; }
+.home-feature-read:hover { text-decoration: underline; }
+#home-feature-status { color: var(--light); font-size: 1rem; }
+.home footer { padding: 1.15rem var(--edge); font-size: 1rem; }
+@media (max-width: 65rem) {
+  .home .mast { grid-template-areas: "brand" "nav"; grid-template-columns: 1fr; gap: .6rem; }
+  .home .mast nav { justify-content: flex-start; gap: .1rem 1rem; }
+}
+@media (max-width: 48rem) {
+  .home .welcome { align-items: flex-start; flex-direction: column; gap: 1rem; }
+  .home .welcome .send { align-self: flex-start; }
+  .home-feature-grid { grid-template-columns: 1fr; gap: .65rem; }
+  .home-feature figure { flex-basis: min(40%, 15rem); }
+}
+@media (max-width: 28rem) {
+  .home .brand { width: min(84vw, 19rem); }
+  .home .mast nav { gap: 0 .85rem; }
+  .home .mast nav a { min-height: 2.55rem; }
+  .home-feature { gap: .8rem; }
+  .home-feature h3 { font-size: 1.3rem; }
+}

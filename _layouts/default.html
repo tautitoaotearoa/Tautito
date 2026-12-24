@@ -19,6 +19,11 @@
     </a>
     <nav aria-label="Main">
       <a href="{{ '/' | relative_url }}"{% if current == 'home' %} aria-current="page"{% endif %}>Home</a>
+      {% if current == 'home' %}
+        {% for item in site.data.sections %}
+          <a href="{{ item.id | append: '.html' | relative_url }}">{{ item.name }}</a>
+        {% endfor %}
+      {% else %}
       {% for item in site.data.sections %}
         {% unless item.feature %}
           <a href="{{ item.id | append: '.html' | relative_url }}"{% if current == item.id %} aria-current="page"{% endif %}>{{ item.name }}</a>
@@ -32,11 +37,13 @@
           {% endif %}
         {% endfor %}
       </details>
+      {% endif %}
     </nav>
+    {% unless current == 'home' %}
     <div class="heading">
       <h1>{% if page.accent %}{{ page.lead }} <span>{{ page.accent }}</span>{% else %}{{ page.title | escape }}{% endif %}</h1>
-      {% if current == 'home' %}<a class="parent" href="https://www.jazzaotearoa.co.nz/">Jazz Aotearoa</a>{% endif %}
     </div>
+    {% endunless %}
   </header>
 
   <main id="main">

@@ -4,20 +4,21 @@ section: home
 title: Tautito
 search_title: Tautito | New Zealand jazz gigs and new releases
 description: Explore the NZ jazz scene with Tautito. Find gigs across Aotearoa and listen to new recordings by local musicians. You can add your own listings too.
-lead: Welcome to
-accent: Tautito
 ---
-<div class="welcome">
-  <p>Tautito is a community guide to New Zealand jazz. Find a gig near you or tell us what’s happening in your part of Aotearoa.</p>
+<section class="welcome" aria-labelledby="welcome-heading">
+  <div class="welcome-copy">
+    <h1 id="welcome-heading">Welcome to <span>Tautito</span></h1>
+    <p>A community guide to New Zealand jazz.</p>
+  </div>
   {% include submit.html %}
-</div>
+</section>
 
-<nav class="directory" aria-label="Explore Tautito">
-  {% for item in site.data.sections %}
-    <a href="{{ item.id | append: '.html' | relative_url }}">
-      <span>{{ item.name }}</span>
-      <span>{{ item.description }}</span>
-      <span aria-hidden="true">→</span>
-    </a>
-  {% endfor %}
-</nav>
+<section class="home-features" aria-labelledby="latest-features-heading"
+         data-root="{{ '/' | relative_url }}">
+  <h2 id="latest-features-heading">Latest features</h2>
+  <p id="home-feature-status" role="status">Loading features…</p>
+  <div id="home-feature-grid" class="home-feature-grid"></div>
+  <noscript><p><a href="{{ '/reviews.html' | relative_url }}">Read reviews</a> or explore <a href="{{ '/interviews.html' | relative_url }}">The Five Spot</a> and <a href="{{ '/throwbacks.html' | relative_url }}">Throwbacks</a>.</p></noscript>
+</section>
+<script src="{{ '/tautito-listings.js' | relative_url }}?v={{ site.github.build_revision | default: '20261224' }}"></script>
+<script src="{{ '/assets/home.js' | relative_url }}?v={{ site.github.build_revision | default: '20261224' }}"></script>
