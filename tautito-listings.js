@@ -60,6 +60,14 @@ const Tautito = (() => {
     return rows.filter(r => r['Artist / Ensemble name'] && dateKey(r.Date) >= today)
       .sort((a,b) => (dateKey(a.Date) + (a.Time || '')).localeCompare(dateKey(b.Date) + (b.Time || '')));
   }
+  // The News page and homepage use exactly the same moderated public feed and ordering.
+  const newsFeed = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSp-K7dEzkbFd8mCRpZt8v153iZ9snuVK-HP_d25ze-8MMWoDb8H-Z02ygoZhPGUjFCOfS6ipR-U10i/pub?output=csv';
+  async function recentNews() {
+    const rows = await load(newsFeed, ['Timestamp', 'Submission type', 'Headline', 'Text', 'News Image']);
+    const cutoff = nzDay(-60);
+    return rows.filter(r => r['Submission type'] === 'News' && r.Headline && dateKey(r.Timestamp) >= cutoff)
+      .sort((a,b) => dateKey(b.Timestamp).localeCompare(dateKey(a.Timestamp)));
+  }
   function gigRegions(gigs) {
     return [...new Set(gigs.map(g => g.Region).filter(Boolean))].sort();
   }
@@ -109,5 +117,5 @@ const Tautito = (() => {
     if (fallback) { delete img.dataset.fallback; img.src = fallback; }
     else img.remove();
   }, true);
-  return {load, csv, dateKey, nzDay, displayDate, webLink, escape, image, upcomingGigs, gigRegions, populateGigRegions};
+  return {load, csv, dateKey, nzDay, displayDate, webLink, escape, image, upcomingGigs, recentNews, gigRegions, populateGigRegions};
 })();

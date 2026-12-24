@@ -2,8 +2,8 @@
 layout: default
 section: home
 title: Tautito
-search_title: Tautito | New Zealand jazz gigs and new releases
-description: Explore the NZ jazz scene with Tautito. Find gigs across Aotearoa and listen to new recordings by local musicians. You can add your own listings too.
+search_title: Tautito | New Zealand jazz gigs, releases and news
+description: Explore the NZ jazz scene with Tautito. Find gigs across Aotearoa, read jazz news and features, and listen to new recordings by local musicians. You can add your own listings too.
 ---
 <section class="welcome" aria-labelledby="welcome-heading">
   <div class="welcome-copy">
@@ -30,10 +30,19 @@ description: Explore the NZ jazz scene with Tautito. Find gigs across Aotearoa a
 
 <section class="home-features" aria-labelledby="latest-features-heading"
          data-root="{{ '/' | relative_url }}">
-  <h2 id="latest-features-heading">Latest features</h2>
+  <h2 id="latest-features-heading">Features &amp; news</h2>
   <p id="home-feature-status" role="status">Loading features…</p>
-  <div id="home-feature-grid" class="home-feature-grid"></div>
-  <noscript><p><a href="{{ '/reviews.html' | relative_url }}">Read reviews</a> or explore <a href="{{ '/interviews.html' | relative_url }}">The Five Spot</a> and <a href="{{ '/throwbacks.html' | relative_url }}">Throwbacks</a>.</p></noscript>
+  <div id="home-feature-grid" class="home-feature-grid">
+    <article class="home-feature home-news" id="home-news-preview">
+      <div class="home-feature-copy">
+        <p class="home-feature-category">News</p>
+        <h3><a href="{{ '/news.html' | relative_url }}">Jazz news</a></h3>
+        <p class="home-feature-excerpt">Announcements and opportunities from across Aotearoa.</p>
+        <a class="home-feature-read" href="{{ '/news.html' | relative_url }}">Read news <span aria-hidden="true">→</span></a>
+      </div>
+    </article>
+  </div>
+  <noscript><style>#home-feature-status { display: none; }</style><p><a href="{{ '/reviews.html' | relative_url }}">Read reviews</a> or explore <a href="{{ '/interviews.html' | relative_url }}">The Five Spot</a> and <a href="{{ '/throwbacks.html' | relative_url }}">Throwbacks</a>.</p></noscript>
 </section>
 <script src="{{ '/tautito-listings.js' | relative_url }}?v={{ site.github.build_revision | default: '20261224' }}"></script>
 <script src="{{ '/assets/home.js' | relative_url }}?v={{ site.github.build_revision | default: '20261224' }}"></script>

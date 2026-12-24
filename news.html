@@ -14,9 +14,8 @@ action: Send us a notice
 <noscript>Turn on JavaScript to load the listings.</noscript>
 <div id="grid" class="grid"></div>
 
-<script src="tautito-listings.js"></script>
+<script src="{{ '/tautito-listings.js' | relative_url }}?v={{ site.github.build_revision | default: '20261224' }}"></script>
 <script>
-  const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSp-K7dEzkbFd8mCRpZt8v153iZ9snuVK-HP_d25ze-8MMWoDb8H-Z02ygoZhPGUjFCOfS6ipR-U10i/pub?output=csv';
   let news = [];
 
   const escapeHTML = Tautito.escape;
@@ -58,13 +57,14 @@ action: Send us a notice
     }).join('');
   }
 
-  Tautito.load(CSV_URL, ['Timestamp', 'Submission type', 'Headline', 'News Image'])
+  Tautito.recentNews()
     .then(rows => {
-      const cutoff = Tautito.nzDay(-60);
-      news = rows.filter(r => r['Submission type'] === 'News' && r.Headline && Tautito.dateKey(r.Timestamp) >= cutoff)
-        .sort((a,b) => Tautito.dateKey(b.Timestamp).localeCompare(Tautito.dateKey(a.Timestamp)));
+      news = rows;
+      const search = document.getElementById('search');
+      const requested = new URLSearchParams(window.location.search).get('story');
+      if (requested && news.some(item => item.Headline === requested)) search.value = requested;
       render();
-      document.getElementById('search').addEventListener('input', render);
+      search.addEventListener('input', render);
     })
     .catch(() => {
       document.getElementById('status').textContent = 'We couldn’t load the news just now. Please try again shortly.';

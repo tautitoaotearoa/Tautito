@@ -1,11 +1,10 @@
-/* The homepage reads the same moderated public feature feed as the feature pages. */
+/* The homepage uses the same moderated public feeds as the features and News pages. */
 (() => {
   'use strict';
   const panel = document.querySelector('.home-features');
   if (!panel) return;
   const grid = document.getElementById('home-feature-grid');
   const status = document.getElementById('home-feature-status');
-  const heading = document.getElementById('latest-features-heading');
   const root = panel.dataset.root;
   const sections = {
     'Review': {file: 'reviews.html', label: 'Reviews'},
@@ -63,11 +62,35 @@
       status.textContent = 'No features have been published yet.';
       return;
     }
-    if (preview) heading.textContent = 'Feature previews';
-    grid.innerHTML = display.map(row => card(row, preview)).join('');
+    grid.insertAdjacentHTML('afterbegin', display.map(row => card(row, preview)).join(''));
     status.hidden = true;
   }).catch(() => {
     status.textContent = 'Features couldn’t be loaded just now. Please try again shortly.';
+  });
+
+  // The latest news is independent of the feature feed. If unavailable, leave
+  // the static News link in place rather than printing stale or unapproved copy.
+  const newsPreview = document.getElementById('home-news-preview');
+  if (newsPreview) Tautito.recentNews().then(rows => {
+    const row = rows[0];
+    if (!row) return;
+    const date = dateKey(row.Timestamp);
+    const url = safe(root + 'news.html?story=' + encodeURIComponent(row.Headline));
+    const img = Tautito.image(row['News Image'], '', 'home-feature-image');
+    const imageURL = Tautito.webLink(row['News Image']);
+    // Identify external image sources, rather than inventing a photographer credit.
+    const host = imageURL ? new URL(imageURL).hostname.replace(/^www\./i, '') : '';
+    const credit = host && !/^(?:drive|docs)\.google\.com$/i.test(host) && !host.endsWith('.googleusercontent.com')
+      ? '<figcaption>Image: ' + safe(host) + '</figcaption>' : '';
+    const figure = img ? '<figure>' + img + credit + '</figure>' : '';
+    newsPreview.innerHTML = figure + '<div class="home-feature-copy">' +
+      '<p class="home-feature-category">News · <time datetime="' + date + '">' +
+      safe(longDate.format(new Date(date + 'T00:00:00Z'))) + '</time></p>' +
+      '<h3><a href="' + url + '">' + safe(row.Headline) + '</a></h3>' +
+      '<a class="home-feature-read" href="' + url + '" aria-label="Read ' + safe(row.Headline) +
+      '">Read story <span aria-hidden="true">→</span></a></div>';
+  }).catch(() => {
+    // Static News link stays available when the news feed is unavailable.
   });
 })();
 
