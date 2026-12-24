@@ -21,6 +21,16 @@ action: Send us a notice
 
   const escapeHTML = Tautito.escape;
 
+  // Editorial news entries may end with a dedicated source line. Validate
+  // the URL before turning it into a button; all submitted text stays escaped.
+  function storyParts(value) {
+    const text = String(value || '');
+    const match = /^[ \t]*Read the full story:[ \t]*(https?:\/\/[^\s<>"']+)[ \t]*$/im.exec(text);
+    const url = match ? Tautito.webLink(match[1]) : '';
+    if (!url) return { summary: text, url: '' };
+    return { summary: (text.slice(0, match.index) + text.slice(match.index + match[0].length)).trim(), url };
+  }
+
   function render() {
     const q = document.getElementById('search').value.toLowerCase().trim();
     const items = news.filter(n => [n.Headline,n.Text].join(' ').toLowerCase().includes(q));
@@ -30,15 +40,22 @@ action: Send us a notice
       grid.innerHTML = news.length ? '<div class="empty">No news items match your search.</div>' : '<div class="empty">There are no recent notices.</div>';
       return;
     }
-    grid.innerHTML = items.map(n => `
+    grid.innerHTML = items.map(n => {
+      const story = storyParts(n.Text);
+      const link = story.url
+        ? `<div class="card-footer"><a href="${escapeHTML(story.url)}" target="_blank" rel="noopener noreferrer" class="link-btn">Read the full story</a></div>`
+        : '';
+      return `
       <article class="card">
         ${Tautito.image(n['News Image'], '', 'story')}
         <div class="content">
           <h2 class="headline">${escapeHTML(n['Headline'] || '')}</h2>
           <div class="date">${escapeHTML(Tautito.displayDate(n.Timestamp))}</div>
-          <div class="text">${escapeHTML(n['Text'] || '')}</div>
+          <div class="text">${escapeHTML(story.summary)}</div>
+          ${link}
         </div>
-      </article>`).join('');
+      </article>`;
+    }).join('');
   }
 
   Tautito.load(CSV_URL, ['Timestamp', 'Submission type', 'Headline', 'News Image'])
