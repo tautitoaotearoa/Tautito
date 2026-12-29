@@ -20,7 +20,7 @@
   const dateKey = Tautito.dateKey;
   const longDate = new Intl.DateTimeFormat('en-NZ', {timeZone:'UTC', day:'numeric', month:'long', year:'numeric'});
   function excerpt(row) {
-    const text = row.Article.trim().split(/\r?\n\s*\r?\n/)[0].replace(/\s+/g, ' ')
+    const text = FeatureFormat.firstText(row.Article, row.Section === 'The Five Spot').replace(/\s+/g, ' ')
       .replace(/^(?:q(?:uestion)?|a(?:nswer)?)\s*(?:\d+\s*)?[:：]\s*/i, '');
     if (text.length <= 135) return text;
     return text.slice(0, 134).replace(/\s+\S*$/, '') + '…';

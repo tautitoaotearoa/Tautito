@@ -23,34 +23,192 @@ accent: feature
   .writer button:disabled { cursor: default; opacity: .7; }
   .writer a { font-weight: 700; }
   .writer #copy-status { margin-top: 1rem; }
+  .writer .format-toolbar { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 .65rem; }
+  .writer .format-toolbar button { background: transparent; color: white; border: 1px solid var(--rule); font-size: 1rem; min-height: 2.75rem; border-radius: 0; }
+  .writer .format-toolbar button:hover { background: #146f70; border-color: white; }
+  .writer .format-guide { margin: .65rem 0 1rem; font-size: 1rem; }
+  .writer .format-guide summary { display: list-item; width: auto; margin: 0; min-height: 0; text-align: left; font-weight: 650; }
+  .writer .format-guide summary::before { content: none; }
+  .writer .format-guide summary::-webkit-details-marker { display: initial; }
+  .writer .format-guide ul { padding-left: 1.2rem; margin: .5rem 0; }
+  .writer .format-guide code { overflow-wrap: anywhere; color: #9bf0df; }
+  .writer .format-guide p { margin-bottom: .35rem; }
+  .writer .preview-toggle { background: transparent; border: 1px solid var(--rule); color: white; }
+  .writer .draft-preview { border-top: 1px solid var(--rule); padding-top: 1rem; margin-top: 1.5rem; overflow-wrap: anywhere; }
+  .writer .draft-preview h2, .writer .draft-preview h3 { margin-bottom: .6rem; }
+  .writer .draft-preview p { max-width: none; }
+  .writer .preview-option { display: flex; align-items: center; gap: .5rem; font-size: 1rem; margin-bottom: 1rem; }
+  .writer .preview-option input { display: inline; width: 1.25rem; height: 1.25rem; accent-color: #73dcca; }
+  .writer .format-dialog {
+    width: min(92vw, 34rem); max-height: 90vh; overflow: auto; padding: 1.4rem;
+    border: 1px solid var(--rule); background: var(--blue); color: white;
+  }
+  .writer .format-dialog::backdrop { background: rgb(0 0 0 / 60%); }
+  .writer .format-dialog h2 { font-size: 1.6rem; font-weight: 650; }
+  .writer .format-dialog label { font-size: 1rem; margin: .75rem 0; }
+  .writer .format-dialog input { margin-top: .25rem; padding-inline: .5rem; border: 1px solid var(--rule); }
+  .writer .format-dialog .actions { margin-top: 1rem; }
+  .writer .format-dialog .cancel { background: transparent; color: white; border: 1px solid var(--rule); }
+  .writer .format-dialog [hidden], .writer .draft-preview[hidden] { display: none; }
+  #media-error { color: #ffddb8; font-size: 1rem; margin: .5rem 0; }
 </style>
 <section class="writer" aria-label="Feature draft">
   <label for="article">Article</label>
-  <p id="guidance">Leave a blank line between paragraphs. For The Five Spot, start questions with Q: and answers with A: on separate lines.</p>
+  <p id="guidance">Leave a blank line between paragraphs. Use the formatting buttons to insert subheadings, text styling, videos and images. For The Five Spot, start questions with Q: and answers with A: on separate lines.</p>
+  <div class="format-toolbar" role="group" aria-label="Article formatting">
+    <button type="button" data-format="heading">Subheading</button>
+    <button type="button" data-format="bold"><strong>Bold</strong></button>
+    <button type="button" data-format="italic"><em>Italic</em></button>
+    <button type="button" data-format="video">YouTube</button>
+    <button type="button" data-format="image">Image</button>
+  </div>
+  <details class="format-guide">
+    <summary>Formatting shortcuts and image sharing</summary>
+    <ul>
+      <li>Subheading: <code>## Your heading</code> on its own line. Use <code>### Smaller heading</code> for a smaller one.</li>
+      <li>Bold: <code>**text**</code>. Italic: <code>*text*</code>.</li>
+      <li>YouTube: paste the video URL on its own line.</li>
+      <li>Inline image: use the Image button, or type <code>![Caption or credit](Google Drive file link)</code> on its own line.</li>
+    </ul>
+    <p>The submission form has a separate upload for the lead photo. For extra images, share individual Google Drive image files privately with your editor first. Each approved image needs link-view access when the article goes live. Do not share a whole folder.</p>
+  </details>
   <textarea id="article" rows="14" aria-describedby="guidance" placeholder="Write or paste your piece here…" autocomplete="off"></textarea>
   <p class="count"><span id="count">0 words</span> · Keep your own copy. This page doesn’t save drafts.</p>
-  <p id="next">Copy your piece and paste it into Article on the Google Form. You can add a photo there.</p>
+  <div class="actions">
+    <button class="preview-toggle" type="button" id="preview-toggle" aria-expanded="false" aria-controls="draft-preview">Preview article</button>
+  </div>
+  <section class="draft-preview" id="draft-preview" aria-label="Article preview" hidden>
+    <label class="preview-option"><input type="checkbox" id="preview-interview"> Preview as The Five Spot (Q&amp;A)</label>
+    <div id="preview-body" class="feature-story"></div>
+  </section>
+  <p id="next">Copy your piece and paste it into Article on the Google Form. You can add a lead photo there.</p>
   <div class="actions">
     <button type="button" id="copy" disabled>Copy article</button>
     <a id="continue" hidden target="_blank" rel="noopener noreferrer">Open submission form ↗</a>
   </div>
   <p role="status" id="copy-status"></p>
+  <dialog class="format-dialog" id="media-dialog" aria-labelledby="media-heading">
+    <form id="media-form">
+      <h2 id="media-heading">Insert media</h2>
+      <p id="media-help"></p>
+      <label for="media-url">Link
+        <input id="media-url" type="url" required placeholder="https://…">
+      </label>
+      <label id="caption-label" for="media-caption">Image description / caption / credit
+        <input id="media-caption" type="text" maxlength="500" placeholder="Describe the image and credit the photographer">
+      </label>
+      <p id="media-error" role="alert"></p>
+      <div class="actions">
+        <button type="submit">Insert</button>
+        <button type="button" class="cancel" id="media-cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
   <noscript>Copy the text manually and use the form link sent by your editor.</noscript>
 </section>
+<script src="{{ '/tautito-listings.js' | relative_url }}?v={{ site.github.build_revision | default: '20261229' }}"></script>
+<script src="{{ '/assets/feature-format.js' | relative_url }}?v={{ site.github.build_revision | default: '20261229' }}"></script>
 <script>
 (() => {
   const article = document.getElementById('article');
   const copy = document.getElementById('copy');
   const status = document.getElementById('copy-status');
   const link = document.getElementById('continue');
+  const preview = document.getElementById('draft-preview');
+  const previewToggle = document.getElementById('preview-toggle');
+  const previewInterview = document.getElementById('preview-interview');
+  const previewBody = document.getElementById('preview-body');
+  const dialog = document.getElementById('media-dialog');
+  const mediaForm = document.getElementById('media-form');
+  const mediaURL = document.getElementById('media-url');
+  const mediaCaption = document.getElementById('media-caption');
+  const mediaError = document.getElementById('media-error');
+  let mediaKind = '', range = [0,0];
+
+  function refreshPreview() {
+    if (preview.hidden) return;
+    previewBody.innerHTML = FeatureFormat.render(article.value, {
+      interview: previewInterview.checked, preview: true
+    }) || '<p>Your article preview will appear here.</p>';
+  }
 
   function update() {
     const words = article.value.trim().match(/\S+/g)?.length || 0;
     document.getElementById('count').textContent = words + (words === 1 ? ' word' : ' words');
     copy.disabled = !words;
     status.textContent = '';
+    refreshPreview();
   }
   article.addEventListener('input', update);
+  previewToggle.addEventListener('click', () => {
+    preview.hidden = !preview.hidden;
+    previewToggle.setAttribute('aria-expanded', String(!preview.hidden));
+    previewToggle.textContent = preview.hidden ? 'Preview article' : 'Hide preview';
+    refreshPreview();
+  });
+  previewInterview.addEventListener('change', refreshPreview);
+
+  function replaceRange(start, end, text, selectionStart, selectionEnd) {
+    article.setRangeText(text, start, end, 'end');
+    article.focus();
+    article.setSelectionRange(start + selectionStart, start + selectionEnd);
+    update();
+  }
+  function insertLine(start, end, text, highlight = null) {
+    const before = article.value.slice(0, start);
+    const after = article.value.slice(end);
+    const prefix = before && !before.endsWith('\n') ? '\n\n' : before && !before.endsWith('\n\n') ? '\n' : '';
+    const suffix = !after ? '\n\n' : after.startsWith('\n\n') ? '' : after.startsWith('\n') ? '\n' : '\n\n';
+    const addition = prefix + text + suffix;
+    const a = highlight ? prefix.length + highlight[0] : addition.length;
+    const b = highlight ? prefix.length + highlight[1] : addition.length;
+    replaceRange(start, end, addition, a, b);
+  }
+  function openMedia(kind, start, end) {
+    mediaKind = kind;
+    range = [start, end];
+    mediaURL.value = '';
+    mediaCaption.value = '';
+    mediaError.textContent = '';
+    document.getElementById('media-heading').textContent = kind === 'video' ? 'Insert YouTube video' : 'Insert inline image';
+    document.getElementById('media-help').textContent = kind === 'video'
+      ? 'Paste a YouTube video link. Readers can play it within the article.'
+      : 'Paste a Google Drive link to an image file, not a folder. Share privately with the editor first; allow link-view access for the approved image when published.';
+    document.getElementById('caption-label').hidden = kind !== 'image';
+    dialog.showModal();
+    mediaURL.focus();
+  }
+  document.querySelectorAll('[data-format]').forEach(button => {
+    button.addEventListener('click', () => {
+      const start = article.selectionStart, end = article.selectionEnd;
+      const selected = article.value.slice(start, end);
+      const kind = button.dataset.format;
+      if (kind === 'bold' || kind === 'italic') {
+        const mark = kind === 'bold' ? '**' : '*';
+        const value = selected || 'text';
+        replaceRange(start, end, mark + value + mark, mark.length, mark.length + value.length);
+      } else if (kind === 'heading') {
+        const value = selected.replace(/\s+/g, ' ').trim() || 'Your subheading';
+        insertLine(start, end, '## ' + value, [3, 3 + value.length]);
+      } else {
+        openMedia(kind, start, end);
+      }
+    });
+  });
+  document.getElementById('media-cancel').addEventListener('click', () => { dialog.close(); article.focus(); });
+  mediaForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const id = mediaKind === 'video' ? FeatureFormat.youtubeId(mediaURL.value) : FeatureFormat.imageId(mediaURL.value);
+    if (!id) {
+      mediaError.textContent = mediaKind === 'video' ? 'Please enter a valid YouTube video link.' : 'Please enter a Google Drive link to an individual image file.';
+      mediaURL.focus();
+      return;
+    }
+    const caption = mediaCaption.value.trim().replace(/\[/g, '(').replace(/\]/g, ')');
+    const text = mediaKind === 'video' ? FeatureFormat.videoURL(id) : '![' + caption + '](' + FeatureFormat.imageURL(id) + ')';
+    dialog.close();
+    insertLine(range[0], range[1], text);
+  });
   window.addEventListener('pageshow', update);
   copy.addEventListener('click', async () => {
     try {

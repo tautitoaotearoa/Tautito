@@ -231,7 +231,7 @@ footer a:hover { text-decoration: underline; }
 }
 
 /* Contributor features */
-#features .empty[hidden], .feature-story figure:not(:has(img)) { display: none; }
+#features .empty[hidden], .feature-story figure:not(.feature-video):not(:has(img)) { display: none; }
 .reading h1 { font-size: clamp(2.4rem, 5.2vw, 5.5rem); line-height: 1.06; }
 .feature-back { display: inline-block; font-size: 1.125rem; }
 .feature-story { line-height: 1.6; }
@@ -379,3 +379,20 @@ footer a:hover { text-decoration: underline; }
   .home-feature { gap: .8rem; }
   .home-feature h3 { font-size: 1.3rem; }
 }
+
+/* Feature formatting, shared by live articles and the local draft preview. */
+.feature-story h2, .feature-story h3 { font-weight: 650; line-height: 1.18; }
+.feature-story h2 { font-size: 1.5em; margin-top: 1.65em; }
+.feature-story h3 { font-size: 1.24em; margin-top: 1.45em; }
+.feature-story h2 + p, .feature-story h3 + p { margin-top: .6em; }
+.feature-story .feature-inline-image img { width: auto; max-width: 100%; height: auto; max-height: 76vh; object-fit: contain; }
+.feature-video-frame {
+  width: 100%; aspect-ratio: 16 / 9; background: #172661;
+  display: grid; place-items: center; border: 1px solid var(--rule);
+}
+.feature-video-frame button {
+  padding: .75rem 1.15rem; cursor: pointer; font: inherit; font-weight: 650;
+  color: var(--blue); background: white; border: 0;
+}
+.feature-video-frame iframe { width: 100%; height: 100%; border: 0; }
+.feature-preview-media { padding: 1rem; background: rgb(255 255 255 / 9%); border: 1px solid var(--rule); }

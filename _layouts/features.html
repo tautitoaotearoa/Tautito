@@ -23,5 +23,6 @@ layout: default
     <div class="empty" hidden>{{ page.empty }} <a href="{{ '/gigs.html' | relative_url }}">Browse the gig guide</a></div>
   {% endif %}
 </div>
-<script src="{{ '/tautito-listings.js' | relative_url }}"></script>
+<script src="{{ '/tautito-listings.js' | relative_url }}?v={{ site.github.build_revision | default: '20261229' }}"></script>
+<script src="{{ '/assets/feature-format.js' | relative_url }}?v={{ site.github.build_revision | default: '20261229' }}"></script>
 <script src="{{ '/assets/features.js' | relative_url }}?v={{ site.github.build_revision | default: '20261222' }}"></script>

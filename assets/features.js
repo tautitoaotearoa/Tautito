@@ -47,27 +47,6 @@
     return '<figure>' + img + credit + '</figure>';
   }
 
-  // A question can be explicitly labelled or stand on its own line.
-  // An answer marked A: stays an answer even when it ends in a question mark.
-  function interviewLine(s) {
-    const marker = /^(q(?:uestion)?|a(?:nswer)?)\s*(?:\d+\s*)?[:：]\s*/i.exec(s);
-    const question = marker ? /^q/i.test(marker[1]) : /\?[”"’']?$/.test(s);
-    return {question, text: marker ? s.slice(marker[0].length) : s};
-  }
-
-  function paragraphs(text) {
-    const blocks = text.replace(/\r\n?/g, '\n').split(/\n[ \t]*\n+/);
-    const interview = section === 'interviews';
-    const parts = interview ? blocks.flatMap(b => b.split(/\n/)) : blocks;
-    return parts.map(s => s.trim()).filter(Boolean).map(s => {
-      const part = interview ? interviewLine(s) : {text: s};
-      const line = safe(part.text);
-      return part.question
-        ? '<p class="question"><strong>' + line + '</strong></p>'
-        : '<p>' + line + '</p>';
-    }).join('');
-  }
-
   function meta(row) {
     const iso = Tautito.dateKey(row.Date);
     const time = iso ? ' <span aria-hidden="true">·</span> <time datetime="' + iso + '">' +
@@ -76,8 +55,8 @@
   }
 
   function card(row) {
-    const first = row.Article.split(/\r?\n/)[0];
-    const lead = section === 'interviews' ? interviewLine(first.trim()) : {text: first};
+    const first = FeatureFormat.firstText(row.Article, section === 'interviews');
+    const lead = section === 'interviews' ? FeatureFormat.interviewLine(first.trim()) : {text: first};
     const intro = lead.text;
     const excerpt = intro.length > 180 ? intro.slice(0,177).replace(/\s+\S*$/, '') + '…' : intro;
     const summary = lead.question ? '<strong class="interview-question">' + safe(excerpt) + '</strong>' : safe(excerpt);
@@ -88,7 +67,7 @@
   }
 
   function describeArticle(row) {
-    const text = row.Article.replace(/\s+/g, ' ').trim();
+    const text = FeatureFormat.plainText(row.Article);
     const summary = text.length > 155 ? text.slice(0, 154).replace(/\s+\S*$/, '') + '…' : text;
     const set = (selector, value) => {
       const tag = document.querySelector(selector);
@@ -117,9 +96,10 @@
   function showArticle(row) {
     const back = '<a class="feature-back" href="' + safe(location.pathname) + '">← ' + safe(name) + '</a>';
     document.getElementById('main').innerHTML = '<article class="post feature-story">' +
-      back + (row ? meta(row) + picture(row, true) + paragraphs(row.Article)
+      back + (row ? meta(row) + picture(row, true) + FeatureFormat.render(row.Article, {interview: section === 'interviews'})
                   : '<p>This piece is no longer available.</p>') + '</article>';
     if (row) {
+      FeatureFormat.enableVideos(document.getElementById('main'));
       document.querySelector('.heading h1').textContent = row.Title;
       document.title = row.Title + ' | Tautito';
       document.body.classList.add('reading');
