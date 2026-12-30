@@ -8,6 +8,20 @@ accent: feature
 <style>
   .writer { max-width: 52rem; margin: 1.5rem var(--edge) 4rem; }
   .writer label { display: block; font-size: 1.5rem; font-weight: 650; }
+  .writer .feature-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .85rem 1.25rem; margin: 0 0 1.55rem; }
+  .writer .feature-fields label { font-size: 1rem; }
+  .writer .feature-fields input,.writer .feature-fields select { margin-top: .3rem; }
+  .writer .feature-fields .wide { grid-column: 1/-1; }
+  .writer .feature-fields input[type=file] { height: auto; }
+  .writer .preview-heading { margin: 0 0 1rem; }
+  .writer .preview-heading h2 { font: 700 clamp(2.35rem,6vw,4rem)/1.04 var(--display); margin: .4rem 0 .7rem; }
+  .writer .preview-paper { max-width: 72ch; font-size: clamp(1.08rem,1.35vw,1.2rem); line-height: 1.65; }
+  .writer .preview-paper .meta { margin: 0; color: var(--light); }
+  .writer .preview-paper [hidden] { display: none; }
+  .writer .preview-photo { margin: 1.5em 0; }
+  .writer .preview-photo img { width: auto; max-width: 100%; max-height: 76vh; height: auto; object-fit: contain; }
+  .writer .preview-photo figcaption { color: var(--light); font-size: .9rem; }
+  @media(max-width: 35rem) { .writer .feature-fields { grid-template-columns: 1fr; } }
   .writer p { margin: .5rem 0 1rem; max-width: 60ch; }
   .writer textarea {
     width: 100%; min-height: 16rem; height: 44vh; padding: 1rem 1.25rem;
@@ -53,6 +67,27 @@ accent: feature
   #media-error { color: #9d252f; font-size: 1rem; margin: .5rem 0; }
 </style>
 <section class="writer" aria-label="Feature draft">
+  <div class="feature-fields" aria-label="Feature preview details">
+    <label for="feature-section">Section
+      <select id="feature-section"><option>Review</option><option>The Five Spot</option><option>Throwback</option></select>
+    </label>
+    <label for="feature-byline">Byline
+      <input id="feature-byline" type="text" autocomplete="off" placeholder="Your name">
+    </label>
+    <label class="wide" for="feature-title">Title
+      <input id="feature-title" type="text" autocomplete="off" placeholder="Feature headline">
+    </label>
+    <label class="wide" for="feature-photo">Lead photo (preview only)
+      <input id="feature-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+    </label>
+    <label for="feature-credit">Image credit
+      <input id="feature-credit" type="text" autocomplete="off" placeholder="Photographer / source">
+    </label>
+    <label for="feature-description">Image description
+      <input id="feature-description" type="text" autocomplete="off" placeholder="Describe the image">
+    </label>
+  </div>
+  <p>These preview details stay on your device. Enter them and upload your lead photo in the submission form when you're ready.</p>
   <label for="article">Article</label>
   <p id="guidance">Leave a blank line between paragraphs. Use the formatting buttons to insert subheadings, text styling, videos and images. For The Five Spot, start questions with Q: and answers with A: on separate lines.</p>
   <div class="format-toolbar" role="group" aria-label="Article formatting">
@@ -75,11 +110,20 @@ accent: feature
   <textarea id="article" rows="14" aria-describedby="guidance" placeholder="Write or paste your piece here…" autocomplete="off"></textarea>
   <p class="count"><span id="count">0 words</span> · Keep your own copy. This page doesn’t save drafts.</p>
   <div class="actions">
-    <button class="preview-toggle" type="button" id="preview-toggle" aria-expanded="false" aria-controls="draft-preview">Preview article</button>
+    <button class="preview-toggle" type="button" id="preview-toggle" aria-expanded="false" aria-controls="draft-preview">Preview final feature</button>
   </div>
   <section class="draft-preview" id="draft-preview" aria-label="Article preview" hidden>
-    <label class="preview-option"><input type="checkbox" id="preview-interview"> Preview as The Five Spot (Q&amp;A)</label>
-    <div id="preview-body" class="feature-story"></div>
+    <p class="count">Preview · not submitted or published</p>
+    <div class="preview-heading">
+      <p class="home-feature-category" id="preview-section"></p>
+      <h2 id="preview-title" tabindex="-1"></h2>
+    </div>
+    <article class="preview-paper feature-story">
+      <p class="meta" id="preview-meta"></p>
+      <figure class="preview-photo" id="preview-photo" hidden><img id="preview-photo-img" alt=""><figcaption id="preview-credit"></figcaption></figure>
+      <div id="preview-body"></div>
+    </article>
+    <p class="count">Private inline images may not display until shared with your editor; the lead photo is local to this preview.</p>
   </section>
   <p id="next">Copy your piece and paste it into Article on the Google Form. You can add a lead photo there.</p>
   <div class="actions">
@@ -116,7 +160,13 @@ accent: feature
   const link = document.getElementById('continue');
   const preview = document.getElementById('draft-preview');
   const previewToggle = document.getElementById('preview-toggle');
-  const previewInterview = document.getElementById('preview-interview');
+  const featureSection = document.getElementById('feature-section');
+  const featureTitle = document.getElementById('feature-title');
+  const featureByline = document.getElementById('feature-byline');
+  const featurePhoto = document.getElementById('feature-photo');
+  const featureCredit = document.getElementById('feature-credit');
+  const featureDescription = document.getElementById('feature-description');
+  let photoUrl = '';
   const previewBody = document.getElementById('preview-body');
   const dialog = document.getElementById('media-dialog');
   const mediaForm = document.getElementById('media-form');
@@ -127,8 +177,20 @@ accent: feature
 
   function refreshPreview() {
     if (preview.hidden) return;
+    document.getElementById('preview-section').textContent = featureSection.value;
+    document.getElementById('preview-title').textContent = featureTitle.value.trim() || 'Your feature title';
+    const date = new Intl.DateTimeFormat('en-NZ', {timeZone:'Pacific/Auckland', day:'numeric', month:'long', year:'numeric'}).format(new Date());
+    document.getElementById('preview-meta').textContent = (featureByline.value.trim() || 'Your byline') + ' · ' + date;
+    const photo = document.getElementById('preview-photo');
+    photo.hidden = !photoUrl;
+    const img = document.getElementById('preview-photo-img');
+    if (photoUrl && img.getAttribute('src') !== photoUrl) img.src = photoUrl;
+    if (!photoUrl) img.removeAttribute('src');
+    img.alt = featureDescription.value;
+    document.getElementById('preview-credit').textContent = featureCredit.value;
+    document.getElementById('preview-credit').hidden = !featureCredit.value.trim();
     previewBody.innerHTML = FeatureFormat.render(article.value, {
-      interview: previewInterview.checked, preview: true
+      interview: featureSection.value === 'The Five Spot'
     }) || '<p>Your article preview will appear here.</p>';
   }
 
@@ -143,10 +205,18 @@ accent: feature
   previewToggle.addEventListener('click', () => {
     preview.hidden = !preview.hidden;
     previewToggle.setAttribute('aria-expanded', String(!preview.hidden));
-    previewToggle.textContent = preview.hidden ? 'Preview article' : 'Hide preview';
+    previewToggle.textContent = preview.hidden ? 'Preview final feature' : 'Hide preview';
+    refreshPreview();
+    if (!preview.hidden) document.getElementById('preview-title').focus({preventScroll:false});
+  });
+  [featureSection, featureTitle, featureByline, featureCredit, featureDescription].forEach(el => el.addEventListener('input', refreshPreview));
+  featurePhoto.addEventListener('change', () => {
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    const file = featurePhoto.files[0];
+    photoUrl = file && /^image\/(jpeg|png|webp|gif)$/.test(file.type) ? URL.createObjectURL(file) : '';
     refreshPreview();
   });
-  previewInterview.addEventListener('change', refreshPreview);
+  FeatureFormat.enableVideos(previewBody);
 
   function replaceRange(start, end, text, selectionStart, selectionEnd) {
     article.setRangeText(text, start, end, 'end');
