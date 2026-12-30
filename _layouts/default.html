@@ -3,49 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#243482">
+  <meta name="theme-color" content="#17234f">
 {% assign current = page.section | default: page.category %}
 {% assign section = site.data.sections | where: 'id', current | first %}
   {% include search.html %}
-  <link rel="icon" href="{{ '/assets/tautito.svg' | relative_url }}#icon" type="image/svg+xml">
+  <link rel="icon" href="{{ '/assets/favicon.png' | relative_url }}" type="image/png">
   <link rel="preload" href="{{ '/assets/fonts/dm-sans.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ '/assets/fonts/barlow-condensed-bold.woff' | relative_url }}" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="{{ '/assets/tautito.css' | relative_url }}?v={{ site.github.build_revision | default: '20261222' }}">
 </head>
 <body class="{% if current == 'home' %}home{% else %}inside{% endif %}">
   <a class="skip" href="#main">Skip to content</a>
   <header class="mast">
     <a class="brand" href="{{ '/' | relative_url }}" aria-label="Tautito home">
-      <img src="{{ '/assets/tautito.svg' | relative_url }}" alt="Tautito" width="274" height="60">
+      <img src="{{ '/assets/tautito-mark.png' | relative_url }}" alt="" width="104" height="104"><span class="brand-word">TAUTITO</span>
     </a>
     <nav aria-label="Main">
       <a href="{{ '/' | relative_url }}"{% if current == 'home' %} aria-current="page"{% endif %}>Home</a>
-      {% if current == 'home' %}
-        {% for item in site.data.sections %}
-          <a href="{{ item.id | append: '.html' | relative_url }}">{{ item.name }}</a>
-        {% endfor %}
-      {% else %}
       {% for item in site.data.sections %}
-        {% unless item.feature %}
-          <a href="{{ item.id | append: '.html' | relative_url }}"{% if current == item.id %} aria-current="page"{% endif %}>{{ item.name }}</a>
-        {% endunless %}
+        <a href="{{ item.id | append: '.html' | relative_url }}"{% if current == item.id %} aria-current="page"{% endif %}>{{ item.name }}</a>
       {% endfor %}
-      <details{% if section.feature %} open{% endif %}>
-        <summary>Features</summary>
-        {% for item in site.data.sections %}
-          {% if item.feature %}
-            <a href="{{ item.id | append: '.html' | relative_url }}"{% if current == item.id %} aria-current="page"{% endif %}>{{ item.name }}</a>
-          {% endif %}
-        {% endfor %}
-      </details>
-      {% endif %}
     </nav>
+  </header>
+
     {% unless current == 'home' %}
     <div class="heading">
       <h1>{% if page.accent %}{{ page.lead }} <span>{{ page.accent }}</span>{% else %}{{ page.title | escape }}{% endif %}</h1>
     </div>
     {% endunless %}
-  </header>
-
   <main id="main">
     {% if page.section %}
       {% if page.action %}
@@ -65,7 +50,7 @@
   </main>
   <footer>
     <a href="{{ '/' | relative_url }}">Tautito</a>
-    <a href="https://www.jazzaotearoa.co.nz/">Jazz Aotearoa</a>
+    <span>Jazz across Aotearoa</span>
   </footer>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8202bb9f6328497dba6c0e23ec71be4d"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
