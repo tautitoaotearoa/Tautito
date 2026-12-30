@@ -1,5 +1,5 @@
 /* All imagery and titles come from the moderated public feeds used on the
-   corresponding pages. The five links and brand-mark fallbacks work without JS. */
+   corresponding pages. The six tiles and brand-mark fallbacks work without JS. */
 (() => {
   'use strict';
   const sections = {
@@ -31,6 +31,10 @@
     if (story) link.searchParams.set('story', story);
     tile.href = link.href;
 
+    setTileImage(tile, image, credit);
+  }
+
+  function setTileImage(tile, image, credit) {
     // Tautito.image validates URLs, transforms Drive links and retries failed
     // Drive thumbnails. When it removes an unavailable image, the CSS brand
     // mark remains in place and the credit is hidden.
@@ -83,15 +87,15 @@
     const row = rows[0];
     if (row) populateTile('news', {title: row.Headline, story: row.Headline, image: row['News Image']});
   }).catch(() => { /* The News link remains available. */ });
-})();
 
-// Load only the available region choices; never render gig listings on the homepage.
-(() => {
+  // Use the nearest upcoming gig with a usable photo as the tile artwork,
+  // without adding actual gig listings to the homepage. The same feed still
+  // supplies the region selector; the native form works if it is unavailable.
   const select = document.getElementById('home-gig-region');
-  if (!select) return;
-  Tautito.upcomingGigs().then(gigs => {
+  const gigTile = document.getElementById('tile-gigs');
+  if (select && gigTile) Tautito.upcomingGigs().then(gigs => {
     Tautito.populateGigRegions(select, gigs);
-  }).catch(() => {
-    // The native form still links to the complete gig guide if the feed is unavailable.
-  });
+    const pictured = gigs.find(row => Tautito.image(row['Gig image'], '', 'home-tile-image'));
+    if (pictured) setTileImage(gigTile, pictured['Gig image']);
+  }).catch(() => { /* The branded fallback and all-regions link remain. */ });
 })();

@@ -161,15 +161,15 @@ footer a:hover { text-decoration:underline; }
 
 /* Homepage only: equal content tiles with readable text over the imagery. */
 .home-tiles { margin:0 var(--edge) 1.5rem; }
-.home-tile-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(.6rem,1.35vw,1.3rem); }
+.home-tile-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(.6rem,1.35vw,1.3rem); }
 .home-tile {
-  position:relative; display:block; min-width:0; aspect-ratio:1; overflow:hidden;
+  position:relative; display:block; min-width:0; aspect-ratio:2.2/1; overflow:hidden;
   isolation:isolate; background:var(--blue); color:var(--paper);
   text-decoration:none;
 }
 .home-tile-media {
   position:absolute; inset:0;
-  background:var(--blue) url("tautito-mark.png") no-repeat center 24% / 56% auto;
+  background:var(--blue) url("tautito-mark.png") no-repeat center 22% / auto 60%;
 }
 .home-tile .home-tile-image {
   display:block; width:100%; height:100%; max-height:none; aspect-ratio:auto;
@@ -204,36 +204,63 @@ footer a:hover { text-decoration:underline; }
 .home-tile:focus-visible { outline:3px solid var(--teal); outline-offset:3px; }
 @media (prefers-reduced-motion:reduce) { .home-tile .home-tile-image { transition:none; } }
 
-/* Keep each tile fully within a typical laptop browser viewport, including
-   shorter screens; retain the familiar masthead and the full gig guide. */
+/* The gig guide is the same size as every other tile. The full-area link
+   opens the guide; the native region form sits above it. */
+.home-gig-tile-link { position:absolute; inset:0; z-index:2; }
+.home-gig-tile-link:focus-visible { outline:3px solid var(--seafoam); outline-offset:-4px; }
+.home-gig-tile .home-tile-overlay { z-index:3; pointer-events:none; }
+.home-gig-tile-form {
+  pointer-events:auto; display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  align-items:end; gap:.4rem; width:100%; max-width:none;
+}
+.home-gig-tile-form label { position:relative; min-width:0; display:block; }
+.home-gig-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+.home-gig-tile-form select,.home-gig-tile-form button {
+  width:100%; min-width:0; min-height:2.75rem; height:2.75rem;
+  padding:.45rem .65rem; font-size:clamp(.78rem,1vw,.95rem); line-height:1.12;
+}
+.home-gig-tile-form select { background:var(--paper); }
+.home-gig-tile-form button { background:var(--teal); color:white; border-color:var(--teal); }
+.home-gig-tile-form button span { font-size:1.25em; }
+.home-gig-tile-form select:focus-visible,.home-gig-tile-form button:focus-visible { outline-color:var(--seafoam); }
+
+/* Landscape cards on laptop screens preserve the compact homepage; the
+   six cards become a two-column, three-row square grid at smaller widths. */
 @media (min-width:64rem) {
   .home .mast { padding-block:.65rem; gap:.5rem 1.5rem; }
   .home .brand img { width:clamp(4.5rem,6.1vw,5.6rem); }
   .home .brand-word { font-size:clamp(3rem,4.15vw,4rem); }
   .home .welcome { margin-block:1rem; }
   .home .welcome h1 { font-size:clamp(2.8rem,3.65vw,3.7rem); }
-  .home .home-gig-guide { min-height:0; padding:1rem 1.4rem; margin-bottom:1.15rem; }
-  .home .home-gig-copy h2 { font-size:clamp(1.8rem,2.55vw,2.4rem); }
-  .home .home-gig-copy p { margin-top:.28rem; }
 }
 @media (min-width:64rem) and (max-height:680px) {
   .home .mast { padding-block:.5rem; }
   .home .brand img { width:4.6rem; }
   .home .welcome { margin-block:.8rem; }
-  .home .home-gig-guide { padding-block:.75rem; margin-bottom:.85rem; }
-  .home-tile { aspect-ratio:4/3; }
+  .home-tile { aspect-ratio:2.45/1; }
 }
 @media (max-width:63.999rem) {
   .home-tile-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .home-tile { aspect-ratio:1; }
+  .home-tile h2 { font-size:clamp(1.5rem,3.5vw,2.4rem); }
+  .home-tile-title { font-size:clamp(.85rem,1.6vw,1rem); }
 }
 @media (max-width:42rem) {
   .home .mast { padding-block:.8rem; }
   .home .welcome { margin-block:1rem; }
   .home .welcome h1 { font-size:2.55rem; }
-  .home .home-gig-guide { margin-bottom:1rem; padding:.9rem 1rem; gap:.75rem; }
   .home-tile-grid { gap:.65rem; }
   .home-tile h2 { font-size:clamp(1.37rem,5.8vw,1.85rem); }
   .home-tile-overlay { padding:.58rem; gap:.22rem; }
-  .home-tile-title { font-size:.76rem; }
-  .home-tile-credit { font-size:.6rem; }
+  .home-tile-title { font-size:.82rem; }
+  .home-tile-credit { font-size:.65rem; }
+  .home-gig-tile-form { grid-template-columns:1fr; gap:.25rem; }
+  .home-gig-tile-form select,.home-gig-tile-form button { font-size:.85rem; padding-inline:.48rem; }
+}
+
+/* Extra space for the two touch controls on very narrow phones, equally
+   applied to all six tiles. */
+@media (max-width:22rem) {
+  .home-tile { aspect-ratio:4/4.7; }
+  .home-tile-overlay { padding:.5rem; }
 }
