@@ -89,13 +89,10 @@
   }).catch(() => { /* The News link remains available. */ });
 
   // Use the nearest upcoming gig with a usable photo as the tile artwork,
-  // without adding actual gig listings to the homepage. The same feed still
-  // supplies the region selector; the native form works if it is unavailable.
-  const select = document.getElementById('home-gig-region');
+  // without adding actual gig listings to the homepage.
   const gigTile = document.getElementById('tile-gigs');
-  if (select && gigTile) Tautito.upcomingGigs().then(gigs => {
-    Tautito.populateGigRegions(select, gigs);
+  if (gigTile) Tautito.upcomingGigs().then(gigs => {
     const pictured = gigs.find(row => Tautito.image(row['Gig image'], '', 'home-tile-image'));
     if (pictured) setTileImage(gigTile, pictured['Gig image']);
-  }).catch(() => { /* The branded fallback and all-regions link remain. */ });
+  }).catch(() => { /* The branded fallback and gig guide link remain. */ });
 })();

@@ -204,26 +204,6 @@ footer a:hover { text-decoration:underline; }
 .home-tile:focus-visible { outline:3px solid var(--teal); outline-offset:3px; }
 @media (prefers-reduced-motion:reduce) { .home-tile .home-tile-image { transition:none; } }
 
-/* The gig guide is the same size as every other tile. The full-area link
-   opens the guide; the native region form sits above it. */
-.home-gig-tile-link { position:absolute; inset:0; z-index:2; }
-.home-gig-tile-link:focus-visible { outline:3px solid var(--seafoam); outline-offset:-4px; }
-.home-gig-tile .home-tile-overlay { z-index:3; pointer-events:none; }
-.home-gig-tile-form {
-  pointer-events:auto; display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
-  align-items:end; gap:.4rem; width:100%; max-width:none;
-}
-.home-gig-tile-form label { position:relative; min-width:0; display:block; }
-.home-gig-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
-.home-gig-tile-form select,.home-gig-tile-form button {
-  width:100%; min-width:0; min-height:2.75rem; height:2.75rem;
-  padding:.45rem .65rem; font-size:clamp(.78rem,1vw,.95rem); line-height:1.12;
-}
-.home-gig-tile-form select { background:var(--paper); }
-.home-gig-tile-form button { background:var(--teal); color:white; border-color:var(--teal); }
-.home-gig-tile-form button span { font-size:1.25em; }
-.home-gig-tile-form select:focus-visible,.home-gig-tile-form button:focus-visible { outline-color:var(--seafoam); }
-
 /* Landscape cards on laptop screens preserve the compact homepage; the
    six cards become a two-column, three-row square grid at smaller widths. */
 @media (min-width:64rem) {
@@ -254,13 +234,5 @@ footer a:hover { text-decoration:underline; }
   .home-tile-overlay { padding:.58rem; gap:.22rem; }
   .home-tile-title { font-size:.82rem; }
   .home-tile-credit { font-size:.65rem; }
-  .home-gig-tile-form { grid-template-columns:1fr; gap:.25rem; }
-  .home-gig-tile-form select,.home-gig-tile-form button { font-size:.85rem; padding-inline:.48rem; }
 }
 
-/* Extra space for the two touch controls on very narrow phones, equally
-   applied to all six tiles. */
-@media (max-width:22rem) {
-  .home-tile { aspect-ratio:4/4.7; }
-  .home-tile-overlay { padding:.5rem; }
-}
