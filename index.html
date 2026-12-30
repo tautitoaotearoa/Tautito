@@ -28,22 +28,50 @@ description: Explore the NZ jazz scene with Tautito. Find gigs across Aotearoa, 
   </form>
 </section>
 
-<section class="home-features" aria-labelledby="latest-features-heading"
-         data-root="{{ '/' | relative_url }}">
-  <h2 id="latest-features-heading">Features &amp; news</h2>
-  <p id="home-feature-status" role="status">Loading features…</p>
-  <div id="home-feature-grid" class="home-feature-grid">
-    <article class="home-feature home-news" id="home-news-preview">
-      <div class="home-feature-copy">
-        <p class="home-feature-category">News</p>
-        <h3><a href="{{ '/news.html' | relative_url }}">Jazz news</a></h3>
-        <p class="home-feature-excerpt">Announcements and opportunities from across Aotearoa.</p>
-        <a class="home-feature-read" href="{{ '/news.html' | relative_url }}">Read news <span aria-hidden="true">→</span></a>
+<section class="home-tiles" aria-label="Explore Tautito">
+  <div class="home-tile-grid">
+    <a class="home-tile" id="tile-interviews" href="{{ '/interviews.html' | relative_url }}">
+      <div class="home-tile-media" aria-hidden="true"></div>
+      <div class="home-tile-overlay">
+        <h2>The Five Spot</h2>
+        <p class="home-tile-title" hidden></p>
+        <p class="home-tile-credit" hidden></p>
       </div>
-    </article>
+    </a>
+    <a class="home-tile" id="tile-releases" href="{{ '/releases.html' | relative_url }}">
+      <div class="home-tile-media" aria-hidden="true"></div>
+      <div class="home-tile-overlay">
+        <h2>New Releases</h2>
+        <p class="home-tile-title" hidden></p>
+        <p class="home-tile-credit" hidden></p>
+      </div>
+    </a>
+    <a class="home-tile" id="tile-reviews" href="{{ '/reviews.html' | relative_url }}">
+      <div class="home-tile-media" aria-hidden="true"></div>
+      <div class="home-tile-overlay">
+        <h2>Reviews</h2>
+        <p class="home-tile-title" hidden></p>
+        <p class="home-tile-credit" hidden></p>
+      </div>
+    </a>
+    <a class="home-tile" id="tile-throwbacks" href="{{ '/throwbacks.html' | relative_url }}">
+      <div class="home-tile-media" aria-hidden="true"></div>
+      <div class="home-tile-overlay">
+        <h2>Throwbacks</h2>
+        <p class="home-tile-title" hidden></p>
+        <p class="home-tile-credit" hidden></p>
+      </div>
+    </a>
+    <a class="home-tile" id="tile-news" href="{{ '/news.html' | relative_url }}">
+      <div class="home-tile-media" aria-hidden="true"></div>
+      <div class="home-tile-overlay">
+        <h2>News</h2>
+        <p class="home-tile-title" hidden></p>
+        <p class="home-tile-credit" hidden></p>
+      </div>
+    </a>
   </div>
-  <noscript><style>#home-feature-status { display: none; }</style><p><a href="{{ '/reviews.html' | relative_url }}">Read reviews</a> or explore <a href="{{ '/interviews.html' | relative_url }}">The Five Spot</a> and <a href="{{ '/throwbacks.html' | relative_url }}">Throwbacks</a>.</p></noscript>
 </section>
 <script src="{{ '/tautito-listings.js' | relative_url }}?v={{ site.github.build_revision | default: '20261224' }}"></script>
-<script src="{{ '/assets/feature-format.js' | relative_url }}?v={{ site.github.build_revision | default: '20261229' }}"></script>
 <script src="{{ '/assets/home.js' | relative_url }}?v={{ site.github.build_revision | default: '20261224' }}"></script>
+
