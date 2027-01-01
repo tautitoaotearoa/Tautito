@@ -1,0 +1,31 @@
+name: Update Bandcamp players
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+  push:
+    paths:
+      - 'scripts/update-bandcamp-players.py'
+      - '.github/workflows/bandcamp-players.yml'
+permissions:
+  contents: write
+concurrency:
+  group: bandcamp-players
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve published Bandcamp links
+        run: python3 scripts/update-bandcamp-players.py
+      - name: Commit changes
+        run: |
+          if git diff --quiet -- assets/bandcamp-players.json; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/bandcamp-players.json
+          git commit -m "Update Bandcamp player index"
+          git push
