@@ -27,7 +27,7 @@ const TautitoMusic = (() => {
       title = 'SoundCloud player';
     } else if (host.endsWith('.bandcamp.com') && ['album','track'].includes(path[0]) && path[1]) {
       return '<div class="music-player bandcamp-player" data-bandcamp="' + Tautito.escape(link) + '">' +
-        '<button type="button" class="link-btn">Load Bandcamp player</button>' + fallback(link) + '</div>';
+        '' + fallback(link) + '</div>';
     }
     if (!src) return '<div class="music-player">' + fallback(link) + '</div>';
     return '<div class="music-player">' + frame(src, title, height) + fallback(link) + '</div>';
@@ -39,29 +39,28 @@ const TautitoMusic = (() => {
     return '<iframe src="' + Tautito.escape(src) + '" title="' + Tautito.escape(title) +
       '" loading="lazy" height="' + height + '" width="100%" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
   }
-  document.addEventListener('click', async event => {
-    const button = event.target.closest('.bandcamp-player button');
-    if (!button) return;
-    const container = button.closest('.bandcamp-player');
-    const link = container.dataset.bandcamp;
-    button.disabled = true;
-    button.textContent = 'Loading player…';
-    try {
-      const response = await fetch('https://bandcamp.com/api/oembed/1?format=json&url=' + encodeURIComponent(link),
-        {credentials:'omit', signal:AbortSignal.timeout(10000)});
-      if (!response.ok) throw new Error('Player unavailable');
-      const data = await response.json();
-      const doc = new DOMParser().parseFromString(String(data.html || ''), 'text/html');
-      const raw = doc.querySelector('iframe')?.getAttribute('src');
-      const src = new URL(raw || '');
-      if (src.protocol !== 'https:' || src.hostname !== 'bandcamp.com' || !src.pathname.startsWith('/EmbeddedPlayer/')) {
-        throw new Error('Invalid player');
+  let indexPromise;
+  function hydrate(root) {
+    const containers = [...root.querySelectorAll('.bandcamp-player[data-bandcamp]')];
+    if (!containers.length) return;
+    indexPromise ||= fetch('https://raw.githubusercontent.com/tautitoaotearoa/Tautito/main/assets/bandcamp-players.json',
+      {credentials:'omit', cache:'no-cache'}).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    indexPromise.then(index => {
+      for (const container of containers) {
+        const link = new URL(container.dataset.bandcamp);
+        link.search = ''; link.hash = '';
+        const src = index[link.href];
+        const button = container.querySelector('button');
+        if (button) button.remove();
+        if (!src) continue;
+        try {
+          const u = new URL(src);
+          if (u.protocol !== 'https:' || u.hostname !== 'bandcamp.com' || u.port ||
+              !/^\\/EmbeddedPlayer\\/(?:v=\\d+\\/)?(?:album|track)=\\d+(?:\\/|$)/.test(u.pathname)) continue;
+          container.insertAdjacentHTML('afterbegin', frame(u.href, 'Bandcamp player', 120));
+        } catch { /* Keep the source link. */ }
       }
-      container.insertAdjacentHTML('afterbegin', frame(src.href, 'Bandcamp player', 120));
-      button.remove();
-    } catch {
-      button.remove(); // Keep the source link if the provider cannot supply a player.
-    }
-  });
-  return {player};
+    });
+  }
+  return {player, hydrate};
 })();
