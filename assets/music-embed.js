@@ -56,7 +56,7 @@ const TautitoMusic = (() => {
         try {
           const u = new URL(src);
           if (u.protocol !== 'https:' || u.hostname !== 'bandcamp.com' || u.port ||
-              !/^\\/EmbeddedPlayer\\/(?:v=\\d+\\/)?(?:album|track)=\\d+(?:\\/|$)/.test(u.pathname)) continue;
+              !/^\/EmbeddedPlayer\/(?:v=\d+\/)?(?:album|track)=\d+(?:\/|$)/.test(u.pathname)) continue;
           container.insertAdjacentHTML('afterbegin', frame(u.href, 'Bandcamp player', 120));
         } catch { /* Keep the source link. */ }
       }
