@@ -25,6 +25,12 @@ accent: guide
 <div id="gig-grid" class="grid"></div>
 
 <script src="{{ '/tautito-listings.js' | relative_url }}?v={{ site.github.build_revision | default: '20261224' }}"></script>
+<script src="{{ '/assets/music-embed.js' | relative_url }}?v={{ site.github.build_revision | default: '20270101' }}"></script>
+<style>
+  .music-player { margin-top: 1rem; min-width: 0; }
+  .music-player iframe { display: block; border: 0; max-width: 100%; border-radius: 8px; }
+  .music-source { display: inline-block; margin-top: .4rem; font-size: .9rem; }
+</style>
 <script>
   let gigs = [];
 
@@ -70,6 +76,7 @@ accent: guide
 
       const rawUrl = Tautito.webLink(item['Gig link']);
       const linkBtn = rawUrl ? `<a href="${escapeHTML(rawUrl)}" target="_blank" rel="noopener noreferrer" class="link-btn">Gig details</a>` : '';
+      const music = TautitoMusic.player(item['Sample music link']);
       const footerHtml = (fee || linkBtn) ? `<div class="card-footer">${fee}${linkBtn}</div>` : '';
 
       return `
@@ -81,6 +88,7 @@ accent: guide
             <p class="venue">${venueName}${townCity}</p>
             ${blurb}
             ${footerHtml}
+            ${music}
           </div>
         </article>
       `;
